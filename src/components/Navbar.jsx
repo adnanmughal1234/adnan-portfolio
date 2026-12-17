@@ -221,7 +221,7 @@ const Navbar = () => {
 
           {/* Resume */}
           <a
-            href='https://drive.google.com/file/d/18kEkdUB1NdT40nT8M1TAtncT49P1O61R/view?usp=sharing'
+            href='https://drive.google.com/file/d/1wk2_qjU_7nCbNSXKuWx7TWFb8kbxMLim/view?usp=sharing'
             target='_blank'
             rel='noreferrer'
             className='text-white hover:text-cyan-600'
