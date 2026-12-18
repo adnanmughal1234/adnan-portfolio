@@ -4,10 +4,12 @@ import { SOCIAL_ICONS } from "../../components/ui/Icon";
 import Icon from "../../components/ui/Icon";
 import {
   Card,
+  EyeButton,
   Field,
   Grid,
   ImageInput,
   ListEditor,
+  SecretInput,
   TagsInput,
   Text,
   Toggle,
@@ -438,7 +440,9 @@ const AdminPathCard = () => {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
+  const [showCurrent, setShowCurrent] = useState(false);
   const current = window.location.pathname;
+  const masked = (p) => `${window.location.origin}/${"•".repeat(Math.max(6, p.length - 1))}`;
 
   useEffect(() => {
     api
@@ -482,9 +486,13 @@ const AdminPathCard = () => {
       title="🔒 Admin address"
       description="The secret address where this admin panel opens. Any other address shows the normal website."
     >
-      <p className="adm-hint">
-        Current address: <b>{window.location.origin + current}</b>
-      </p>
+      <div className="adm-hint flex items-center gap-1">
+        <span>Current address:</span>
+        <div className="relative pr-9">
+          <b className="break-all">{showCurrent ? window.location.origin + current : masked(current)}</b>
+          <EyeButton shown={showCurrent} onToggle={() => setShowCurrent((v) => !v)} label="admin address" />
+        </div>
+      </div>
       {fixed ? (
         <p className="adm-hint">
           This address is fixed by <code>ADMIN_PATH</code> in Vercel. Remove that variable to change it here.
@@ -510,9 +518,9 @@ const AdminPathCard = () => {
           >
             <div className="flex items-center gap-1">
               <span className="adm-hint whitespace-nowrap">{window.location.origin}/</span>
-              <input
+              <SecretInput
                 id={ids.path}
-                className="adm-input"
+                label="new address"
                 value={newPath}
                 placeholder="my-panel-7k2x"
                 autoComplete="off"
@@ -523,10 +531,9 @@ const AdminPathCard = () => {
           </Field>
           <Grid>
             <Field id={ids.pw} label="Your password (to confirm)">
-              <input
+              <SecretInput
                 id={ids.pw}
-                type="password"
-                className="adm-input"
+                label="password"
                 value={password}
                 autoComplete="current-password"
                 onChange={(e) => setPassword(e.target.value)}

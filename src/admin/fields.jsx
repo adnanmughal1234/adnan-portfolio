@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useId, useRef, useState } from "react";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { getIn, moveItem } from "./utils";
 import { prepareUpload } from "./files";
 
@@ -330,5 +331,38 @@ export const ListEditor = ({
         ))}
       </ol>
     </Card>
+  );
+};
+
+/** Eye button that shows / hides a secret value. */
+export const EyeButton = ({ shown, onToggle, label = "value" }) => {
+  const Icon = shown ? FiEyeOff : FiEye;
+  return (
+    <button
+      type="button"
+      className="adm-peek"
+      onClick={onToggle}
+      title={shown ? `Hide ${label}` : `Show ${label}`}
+      aria-label={shown ? `Hide ${label}` : `Show ${label}`}
+      aria-pressed={shown}
+    >
+      <Icon aria-hidden="true" />
+    </button>
+  );
+};
+
+/** Text input that is hidden (dots) until the eye is pressed. */
+export const SecretInput = ({ label = "value", className = "", ...props }) => {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="relative w-full">
+      <input
+        {...props}
+        type={shown ? "text" : "password"}
+        className={`adm-input pr-11 ${className}`}
+        spellCheck={false}
+      />
+      <EyeButton shown={shown} onToggle={() => setShown((v) => !v)} label={label} />
+    </div>
   );
 };

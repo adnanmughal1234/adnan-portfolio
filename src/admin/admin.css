@@ -792,11 +792,22 @@ textarea.adm-input {
   right: 0.4rem;
   top: 50%;
   transform: translateY(-50%);
-  padding: 0.3rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
   border-radius: 7px;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--a-muted, #64748b);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.adm-peek:hover,
+.adm-peek[aria-pressed="true"] {
   color: var(--a-primary);
+  background: color-mix(in srgb, var(--a-primary) 10%, transparent);
 }
 
 /* ---------- Modal & toasts ---------- */

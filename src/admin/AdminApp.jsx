@@ -3,7 +3,7 @@ import { FiLogOut } from "react-icons/fi";
 import bundled from "../data/portfolio.json";
 import { getTemplate } from "../templates/registry";
 import { api, setGate } from "./api";
-import { AdminContext } from "./fields";
+import { AdminContext, EyeButton } from "./fields";
 import { deepEqual, setIn } from "./utils";
 import {
   AboutPanel,
@@ -80,16 +80,14 @@ const Login = ({ onLogin, totp }) => {
           <input
             id="adm-pass"
             type={show ? "text" : "password"}
-            className="adm-input pr-16"
+            className="adm-input pr-11"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             autoFocus
             required
           />
-          <button type="button" className="adm-peek" onClick={() => setShow((v) => !v)}>
-            {show ? "Hide" : "Show"}
-          </button>
+          <EyeButton shown={show} onToggle={() => setShow((v) => !v)} label="password" />
         </div>
         {totp && (
           <>
