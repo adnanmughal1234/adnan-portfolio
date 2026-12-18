@@ -276,7 +276,7 @@ const Editor = ({ mode: initialMode, onLogout }) => {
   const [pending, setPending] = useState({}); // path -> base64 (to upload)
   const [panel, setPanel] = useState("templates");
   const [device, setDevice] = useState("desktop");
-  const [showPreview, setShowPreview] = useState(() => window.innerWidth > 1100);
+  const [showPreview, setShowPreview] = useState(() => window.matchMedia("(min-width: 1101px)").matches);
   const [toasts, setToasts] = useState([]);
   const [confirmState, setConfirmState] = useState(null);
   const [publishOpen, setPublishOpen] = useState(false);
