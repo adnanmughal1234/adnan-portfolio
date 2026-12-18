@@ -3,6 +3,7 @@ import { navLinks, navbar } from "../../config";
 import useActiveSection from "../../hooks/useActiveSection";
 import useScrolled from "../../hooks/useScrolled";
 import Icon from "../ui/Icon";
+import DesktopLinks from "./DesktopLinks";
 import MobileMenu from "./MobileMenu";
 
 const sectionIds = navLinks.map((link) => link.id);
@@ -40,35 +41,17 @@ const Navbar = () => {
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 h-16 transition-[background-color,box-shadow] duration-300 ${
-          scrolled || open ? "bg-navy-900/80 shadow-lg shadow-black/20 backdrop-blur-md" : "bg-transparent"
-        }`}
-      >
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:pt-4">
         <nav
-          className="mx-auto flex h-full max-w-content items-center justify-between px-5 sm:px-8 md:justify-center"
           aria-label="Main"
+          className={`nav-pill pointer-events-auto mx-auto flex h-14 items-center justify-between md:h-auto md:w-fit md:justify-center ${
+            scrolled || open ? "is-scrolled" : ""
+          }`}
         >
-          <ul className="hidden items-center gap-2 md:flex">
-            {navLinks.map(({ id, label }) => (
-              <li key={id}>
-                <a
-                  href={`#${id}`}
-                  aria-current={active === id ? "page" : undefined}
-                  className={`nav-link ${active === id ? "is-active" : ""}`}
-                >
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <DesktopLinks active={active} />
 
-          <div className="flex w-full items-center justify-between md:hidden">
-            <a
-              href={navbar.mobileCta.href}
-              onClick={handleNavClick}
-              className="rounded-md bg-cyan-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-500"
-            >
+          <div className="flex w-full items-center justify-between pl-1 md:hidden">
+            <a href={navbar.mobileCta.href} onClick={handleNavClick} className="nav-cta">
               {navbar.mobileCta.label}
             </a>
             <button
@@ -77,9 +60,9 @@ const Navbar = () => {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? navbar.closeMenuLabel : navbar.openMenuLabel}
-              className="relative z-50 rounded-md p-2 text-slate-200 transition-colors hover:text-cyan-300"
+              className="relative z-50 flex h-10 w-10 items-center justify-center rounded-full text-slate-200 transition-colors hover:bg-white/10 hover:text-cyan-300"
             >
-              <Icon name={open ? "close" : "menu"} size={22} />
+              <Icon name={open ? "close" : "menu"} size={20} />
             </button>
           </div>
         </nav>

@@ -18,7 +18,7 @@
   }
 
   section[id] {
-    scroll-margin-top: 4rem;
+    scroll-margin-top: 5rem;
   }
 
   :focus-visible {
@@ -59,31 +59,79 @@
     transform: translateY(-4px);
   }
 
-  .nav-link {
-    @apply relative block px-4 py-2 text-base text-slate-300 transition-colors duration-200 hover:text-cyan-300;
+  /* Floating glass navbar (components/layout/Navbar.jsx) */
+  .nav-pill {
+    @apply rounded-full border border-white/10 bg-navy-900/40 p-1.5 shadow-lg shadow-black/20 backdrop-blur-xl;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      box-shadow 0.3s;
+    animation: nav-in 0.6s var(--ease-out) both;
   }
-  .nav-link::after {
-    content: "";
-    @apply absolute bottom-0 left-4 right-4 h-0.5 rounded bg-cyan-400;
-    transform: scaleX(0);
-    transition: transform 0.3s var(--ease-out);
+  .nav-pill.is-scrolled {
+    @apply border-white/20 bg-navy-900/75 shadow-xl shadow-black/40;
+  }
+  .nav-link {
+    @apply relative z-10 block rounded-full px-5 py-2 text-[0.95rem] font-medium text-slate-300 transition-colors duration-200 hover:text-white;
   }
   .nav-link.is-active {
-    @apply font-semibold text-cyan-400;
+    @apply text-white;
   }
-  .nav-link.is-active::after,
-  .nav-link:hover::after {
-    transform: scaleX(1);
+  .nav-indicator {
+    @apply pointer-events-none absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-cyan-500/25 to-blue-600/25 ring-1 ring-cyan-400/40;
+    box-shadow: 0 0 16px rgba(34, 211, 238, 0.18);
+    transition:
+      transform 0.45s var(--ease-out),
+      width 0.45s var(--ease-out),
+      opacity 0.3s;
+  }
+  .nav-cta {
+    @apply rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-cyan-900/30;
+    transition:
+      filter 0.2s,
+      transform 0.2s var(--ease-out);
+  }
+  .nav-cta:hover {
+    filter: brightness(1.1);
+  }
+  .nav-cta:active {
+    transform: scale(0.96);
   }
 
-  .social-tab {
-    @apply flex h-14 w-40 items-center justify-between px-4 text-slate-100;
-    transform: translateX(-6.25rem);
-    transition: transform 0.3s var(--ease-out);
+  /* Floating social dock (components/layout/SocialSidebar.jsx) */
+  .social-dock {
+    @apply flex-col;
+    animation: dock-in 0.7s var(--ease-out) 0.5s both;
   }
-  .social-tab:hover,
-  .social-tab:focus-visible {
-    transform: translateX(0);
+  .social-dock-link {
+    @apply relative flex h-11 w-11 items-center justify-center rounded-full text-slate-300;
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s,
+      transform 0.25s var(--ease-out);
+  }
+  .social-dock-link:hover,
+  .social-dock-link:focus-visible {
+    color: var(--brand);
+    background-color: color-mix(in srgb, var(--brand) 16%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent),
+      0 0 18px color-mix(in srgb, var(--brand) 40%, transparent);
+    transform: translateY(-2px) scale(1.08);
+  }
+  .social-dock-tooltip {
+    @apply pointer-events-none absolute left-full ml-4 whitespace-nowrap rounded-md border border-white/10 bg-navy-800 px-3 py-1 text-sm font-medium text-white shadow-lg;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.2s,
+      transform 0.25s var(--ease-out);
+  }
+  .social-dock-link:hover .social-dock-tooltip,
+  .social-dock-link:focus-visible .social-dock-tooltip {
+    opacity: 1;
+    transform: none;
   }
 
   .project-card {
@@ -212,6 +260,28 @@
     transition-delay: 0ms !important;
   }
   .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, -50%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes nav-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0);
+  }
+  to {
     opacity: 1;
     transform: none;
   }

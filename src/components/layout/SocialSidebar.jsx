@@ -2,25 +2,38 @@ import React from "react";
 import { socialLinks } from "../../config";
 import Icon from "../ui/Icon";
 
-/** Fixed social tabs on extra-large screens (≥1280px, where they clear the content) that slide out on hover/focus. */
+/**
+ * Floating glass dock with social links on extra-large screens (≥1280px, where it clears the content).
+ * Each icon glows in its brand color (`color` in config/navigation.js) and shows a label tooltip on hover/focus.
+ */
 const SocialSidebar = () => (
-  <aside className="fixed left-0 top-1/3 z-40 hidden xl:block" aria-label="Social links">
-    <ul className="flex flex-col">
+  <aside
+    className="social-dock fixed left-6 top-1/2 z-40 hidden -translate-y-1/2 xl:flex"
+    aria-label="Social links"
+  >
+    <ul className="flex flex-col items-center gap-3 rounded-full border border-white/10 bg-navy-900/60 p-2 shadow-xl shadow-black/30 backdrop-blur-md">
       {socialLinks.map(({ label, icon, href, color }) => (
         <li key={label}>
           <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="social-tab"
-            style={{ backgroundColor: color }}
+            aria-label={label}
+            className="social-dock-link"
+            style={{ "--brand": color }}
           >
-            <span>{label}</span>
-            <Icon name={icon} size={26} />
+            <Icon name={icon} size={20} />
+            <span className="social-dock-tooltip" aria-hidden="true">
+              {label}
+            </span>
           </a>
         </li>
       ))}
     </ul>
+    <span
+      className="mx-auto mt-4 h-20 w-px bg-gradient-to-b from-cyan-400/60 to-transparent"
+      aria-hidden="true"
+    />
   </aside>
 );
 
