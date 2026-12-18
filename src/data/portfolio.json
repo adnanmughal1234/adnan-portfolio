@@ -307,7 +307,7 @@
     "contact": true
   },
   "theme": {
-    "template": "bento-dark",
+    "template": "cosmic",
     "custom": {}
   }
 }
