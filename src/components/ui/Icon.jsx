@@ -1,6 +1,15 @@
 import React from "react";
 import { FaBars, FaGithub, FaLinkedin, FaTimes } from "react-icons/fa";
-import { HiArrowNarrowRight, HiOutlineMail } from "react-icons/hi";
+import {
+  HiArrowNarrowRight,
+  HiOutlineBriefcase,
+  HiOutlineChatAlt2,
+  HiOutlineCode,
+  HiOutlineDocumentText,
+  HiOutlineHome,
+  HiOutlineMail,
+  HiOutlineUser,
+} from "react-icons/hi";
 import { BsFillPersonLinesFill } from "react-icons/bs";
 
 /** Icon registry: config files refer to icons by these keys. */
@@ -12,6 +21,12 @@ const icons = {
   menu: FaBars,
   close: FaTimes,
   arrowRight: HiArrowNarrowRight,
+  home: HiOutlineHome,
+  user: HiOutlineUser,
+  code: HiOutlineCode,
+  briefcase: HiOutlineBriefcase,
+  chat: HiOutlineChatAlt2,
+  document: HiOutlineDocumentText,
 };
 
 const Icon = ({ name, size = 24, ...rest }) => {

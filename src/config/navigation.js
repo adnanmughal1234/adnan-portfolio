@@ -5,11 +5,11 @@
  * `color` is the hover glow of each icon in the desktop social dock.
  */
 export const navLinks = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "skills", label: "Skills" },
-  { id: "work", label: "Work" },
-  { id: "contact", label: "Contact" },
+  { id: "home", label: "Home", icon: "home" },
+  { id: "about", label: "About", icon: "user" },
+  { id: "skills", label: "Skills", icon: "code" },
+  { id: "work", label: "Work", icon: "briefcase" },
+  { id: "contact", label: "Contact", icon: "chat" },
 ];
 
 export const socialLinks = [
@@ -41,6 +41,11 @@ export const socialLinks = [
 
 export const navbar = {
   mobileCta: { label: "Contact Me", href: "#contact" },
+  /** Button on the right of the desktop navbar. Set to null to hide it. */
+  resumeCta: {
+    label: "Resume",
+    href: "https://drive.google.com/file/d/1wk2_qjU_7nCbNSXKuWx7TWFb8kbxMLim/view?usp=sharing",
+  },
   openMenuLabel: "Open menu",
   closeMenuLabel: "Close menu",
 };

@@ -1,9 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { navLinks } from "../../config";
+import Icon from "../ui/Icon";
 
 /**
- * Desktop nav links with a highlight pill that slides to the active section.
- * The pill is moved with transform only, so it animates smoothly.
+ * Desktop nav links (icon + label) with a glowing gradient pill that slides to the active section.
+ * The pill moves with transform only, so it animates smoothly.
  */
 const DesktopLinks = ({ active }) => {
   const listRef = useRef(null);
@@ -15,8 +16,7 @@ const DesktopLinks = ({ active }) => {
 
     const measure = () => {
       const link = list.querySelector(`[data-id="${active}"]`);
-      if (!link) return;
-      setIndicator({ x: link.offsetLeft, width: link.offsetWidth });
+      if (link) setIndicator({ x: link.offsetLeft, width: link.offsetWidth });
     };
     measure();
 
@@ -27,7 +27,7 @@ const DesktopLinks = ({ active }) => {
   }, [active]);
 
   return (
-    <ul ref={listRef} className="relative hidden items-center md:flex">
+    <ul ref={listRef} className="relative hidden items-center gap-1 md:flex">
       <span
         aria-hidden="true"
         className="nav-indicator"
@@ -37,7 +37,7 @@ const DesktopLinks = ({ active }) => {
             : { opacity: 0 }
         }
       />
-      {navLinks.map(({ id, label }) => (
+      {navLinks.map(({ id, label, icon }) => (
         <li key={id}>
           <a
             href={`#${id}`}
@@ -45,7 +45,8 @@ const DesktopLinks = ({ active }) => {
             aria-current={active === id ? "page" : undefined}
             className={`nav-link ${active === id ? "is-active" : ""}`}
           >
-            {label}
+            {icon && <Icon name={icon} size={17} className="nav-link-icon" />}
+            <span>{label}</span>
           </a>
         </li>
       ))}

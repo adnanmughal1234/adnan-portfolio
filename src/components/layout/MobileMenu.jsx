@@ -12,15 +12,16 @@ const MobileMenu = ({ open, active, onNavigate }) => (
     inert={open ? undefined : ""}
   >
     <ul className="flex flex-col items-center gap-2">
-      {navLinks.map(({ id, label }, i) => (
+      {navLinks.map(({ id, label, icon }, i) => (
         <li key={id} className="mobile-menu-item" style={{ "--i": i }}>
           <a
             href={`#${id}`}
             onClick={onNavigate}
-            className={`block px-6 py-3 text-3xl font-semibold transition-colors ${
+            className={`flex items-center gap-4 px-6 py-3 text-3xl font-semibold transition-colors ${
               active === id ? "text-cyan-400" : "text-slate-200 hover:text-cyan-300"
             }`}
           >
+            {icon && <Icon name={icon} size={26} className="opacity-70" />}
             {label}
           </a>
         </li>

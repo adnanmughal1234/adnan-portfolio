@@ -60,42 +60,92 @@
   }
 
   /* Floating glass navbar (components/layout/Navbar.jsx) */
-  .nav-pill {
-    @apply rounded-full border border-white/10 bg-navy-900/40 p-1.5 shadow-lg shadow-black/20 backdrop-blur-xl;
-    transition:
-      background-color 0.3s,
-      border-color 0.3s,
-      box-shadow 0.3s;
+  .nav-shell {
+    @apply relative overflow-hidden rounded-full p-px shadow-xl shadow-black/30;
+    /* 1px gradient border: the shell's background shows around the inner pill. */
+    background: linear-gradient(
+      120deg,
+      rgba(34, 211, 238, 0.55),
+      rgba(255, 255, 255, 0.08) 35%,
+      rgba(255, 255, 255, 0.08) 65%,
+      rgba(99, 102, 241, 0.55)
+    );
     animation: nav-in 0.6s var(--ease-out) both;
+    transition: box-shadow 0.3s;
   }
-  .nav-pill.is-scrolled {
-    @apply border-white/20 bg-navy-900/75 shadow-xl shadow-black/40;
+  .nav-shell.is-scrolled {
+    box-shadow:
+      0 12px 32px -8px rgba(0, 0, 0, 0.6),
+      0 0 24px -6px rgba(34, 211, 238, 0.25);
+  }
+  .nav-pill {
+    @apply rounded-full bg-navy-950/70 px-2 backdrop-blur-xl;
+    transition: background-color 0.3s;
+  }
+  .nav-shell.is-scrolled .nav-pill {
+    @apply bg-navy-950/90;
   }
   .nav-link {
-    @apply relative z-10 block rounded-full px-5 py-2 text-[0.95rem] font-medium text-slate-300 transition-colors duration-200 hover:text-white;
+    @apply relative z-10 flex items-center gap-2 rounded-full px-4 py-2 text-[0.95rem] font-medium text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-white;
+  }
+  .nav-link-icon {
+    transition: transform 0.3s var(--ease-out);
+  }
+  .nav-link:hover .nav-link-icon {
+    transform: translateY(-1px) scale(1.1);
   }
   .nav-link.is-active {
-    @apply text-white;
+    @apply text-white hover:bg-transparent;
   }
   .nav-indicator {
-    @apply pointer-events-none absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-cyan-500/25 to-blue-600/25 ring-1 ring-cyan-400/40;
-    box-shadow: 0 0 16px rgba(34, 211, 238, 0.18);
+    @apply pointer-events-none absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600;
+    box-shadow:
+      0 0 20px rgba(34, 211, 238, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
     transition:
       transform 0.45s var(--ease-out),
       width 0.45s var(--ease-out),
       opacity 0.3s;
   }
   .nav-cta {
-    @apply rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-cyan-900/30;
+    @apply items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-200;
+    display: inline-flex;
     transition:
-      filter 0.2s,
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s,
       transform 0.2s var(--ease-out);
   }
   .nav-cta:hover {
-    filter: brightness(1.1);
+    @apply border-cyan-300 bg-cyan-400/20 text-white;
   }
   .nav-cta:active {
     transform: scale(0.96);
+  }
+  .nav-progress {
+    @apply pointer-events-none absolute bottom-0 left-6 right-6 h-0.5 rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-500;
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+
+  /* Animated hamburger → X */
+  .nav-burger {
+    @apply relative z-50 flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full transition-colors hover:bg-white/10;
+  }
+  .nav-burger span {
+    @apply block h-0.5 w-5 rounded-full bg-slate-200;
+    transition:
+      transform 0.3s var(--ease-out),
+      opacity 0.2s;
+  }
+  .nav-burger.is-open span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .nav-burger.is-open span:nth-child(2) {
+    opacity: 0;
+  }
+  .nav-burger.is-open span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
   }
 
   /* Floating social dock (components/layout/SocialSidebar.jsx) */
