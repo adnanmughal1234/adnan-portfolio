@@ -8,7 +8,7 @@ import { ext, scrollToHash } from "./blocks";
 /**
  * Responsive top navigation used by several templates.
  * style: "bar" (full-width bar) | "pill" (floating centered pill)
- * No name/logo on the left: links are centered, Resume sits on the right.
+ * No name/logo: the links and the Resume button sit together, centered, with no empty space.
  */
 const TopNav = ({ variant: style = "bar" }) => {
   const { navLinks, data } = usePortfolio();
@@ -43,13 +43,12 @@ const TopNav = ({ variant: style = "bar" }) => {
         aria-label="Main"
         className={
           style === "pill"
-            ? `t-card mx-auto flex h-14 max-w-3xl items-center gap-2 !rounded-full px-4 md:grid md:grid-cols-[1fr_auto_1fr] ${
+            ? `t-card ml-auto flex h-14 w-fit max-w-3xl items-center gap-2 !rounded-full px-3 md:mx-auto ${
                 scrolled ? "shadow-lg" : ""
               }`
-            : "t-container flex h-16 items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr]"
+            : "t-container flex h-16 items-center gap-4 md:justify-center"
         }
       >
-        <span className="hidden md:block" aria-hidden="true" />
         <ul className="hidden items-center gap-1 md:flex">
           {links.map(({ id, label }) => (
             <li key={id}>
@@ -59,7 +58,7 @@ const TopNav = ({ variant: style = "bar" }) => {
             </li>
           ))}
         </ul>
-        <div className="hidden md:flex md:justify-end">{resume}</div>
+        <div className="hidden md:block">{resume}</div>
         <div className="ml-auto md:hidden">
           <button
             type="button"
