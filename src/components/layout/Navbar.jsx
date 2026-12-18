@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { navLinks, navbar, profile } from "../../config";
+import { navLinks, navbar } from "../../config";
 import useActiveSection from "../../hooks/useActiveSection";
 import useScrolled from "../../hooks/useScrolled";
 import Icon from "../ui/Icon";
@@ -46,15 +46,10 @@ const Navbar = () => {
         }`}
       >
         <nav
-          className="mx-auto flex h-full max-w-content items-center justify-between px-5 sm:px-8"
+          className="mx-auto flex h-full max-w-content items-center justify-between px-5 sm:px-8 md:justify-center"
           aria-label="Main"
         >
-          <a href="#home" className="text-xl font-bold tracking-wide text-white" onClick={handleNavClick}>
-            {profile.shortName}
-            <span className="text-accent">.</span>
-          </a>
-
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-2 md:flex">
             {navLinks.map(({ id, label }) => (
               <li key={id}>
                 <a
@@ -68,7 +63,7 @@ const Navbar = () => {
             ))}
           </ul>
 
-          <div className="flex items-center gap-3 md:hidden">
+          <div className="flex w-full items-center justify-between md:hidden">
             <a
               href={navbar.mobileCta.href}
               onClick={handleNavClick}
