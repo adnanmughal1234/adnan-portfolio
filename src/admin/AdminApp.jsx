@@ -3,6 +3,7 @@ import { FiLogOut } from "react-icons/fi";
 import bundled from "../data/portfolio.json";
 import { getTemplate } from "../templates/registry";
 import { api, setGate } from "./api";
+import { setFavicon } from "../favicon";
 import { AdminContext, EyeButton } from "./fields";
 import { deepEqual, setIn } from "./utils";
 import {
@@ -662,6 +663,7 @@ export default function AdminApp({ gate, totp }) {
   useEffect(() => {
     setGate(gate);
     document.title = "Admin · Portfolio";
+    setFavicon("/icons/admin.svg", { appleTouch: "/icons/admin-180.png" });
     const robots = document.createElement("meta");
     robots.name = "robots";
     robots.content = "noindex, nofollow";

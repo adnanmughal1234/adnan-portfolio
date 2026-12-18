@@ -380,6 +380,13 @@ export const SettingsPanel = () => {
       <Card title="Google / SEO" description="What people see in Google results and when the link is shared.">
         <Text path={["meta", "title"]} label="Page title" />
         <Text path={["meta", "description"]} label="Description" multiline rows={3} />
+        <ImageInput
+          path={["meta", "favicon"]}
+          label="Tab icon (favicon)"
+          hint='Square image (PNG works best). Leave empty to use the default "MA" icon.'
+          maxSize={256}
+          name="favicon"
+        />
       </Card>
       <Card title="Footer">
         <Text path={["footer", "text"]} label="Footer text" />
