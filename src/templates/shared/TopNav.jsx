@@ -8,13 +8,14 @@ import { ext, scrollToHash } from "./blocks";
 /**
  * Responsive top navigation used by several templates.
  * style: "bar" (full-width bar) | "pill" (floating centered pill)
+ * No name/logo on the left: links are centered, Resume sits on the right.
  */
-const TopNav = ({ variant: style = "bar", brand }) => {
+const TopNav = ({ variant: style = "bar" }) => {
   const { navLinks, data } = usePortfolio();
   const [open, setOpen] = useState(false);
   const active = useActiveSection(navLinks.map((l) => l.id));
   const scrolled = useScrolled(16);
-  const links = navLinks.filter((l) => l.id !== "home");
+  const links = navLinks;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -27,13 +28,6 @@ const TopNav = ({ variant: style = "bar", brand }) => {
     setOpen(false);
     scrollToHash(e);
   };
-
-  const brandEl = (
-    <a href="#home" onClick={onNav} className="t-h text-lg font-bold tracking-tight">
-      {brand ?? data.profile.shortName}
-      <span className="t-primary">.</span>
-    </a>
-  );
 
   const resume = data.profile.resumeUrl && (
     <a href={data.profile.resumeUrl} {...ext} className="t-btn t-btn-sm">
@@ -49,13 +43,13 @@ const TopNav = ({ variant: style = "bar", brand }) => {
         aria-label="Main"
         className={
           style === "pill"
-            ? `t-card mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 !rounded-full px-4 ${
+            ? `t-card mx-auto flex h-14 max-w-3xl items-center gap-2 !rounded-full px-4 md:grid md:grid-cols-[1fr_auto_1fr] ${
                 scrolled ? "shadow-lg" : ""
               }`
-            : "t-container flex h-16 items-center justify-between gap-4"
+            : "t-container flex h-16 items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr]"
         }
       >
-        {brandEl}
+        <span className="hidden md:block" aria-hidden="true" />
         <ul className="hidden items-center gap-1 md:flex">
           {links.map(({ id, label }) => (
             <li key={id}>
@@ -65,8 +59,8 @@ const TopNav = ({ variant: style = "bar", brand }) => {
             </li>
           ))}
         </ul>
-        <div className="hidden md:block">{resume}</div>
-        <div className="md:hidden">
+        <div className="hidden md:flex md:justify-end">{resume}</div>
+        <div className="ml-auto md:hidden">
           <button
             type="button"
             className="t-icon-link"

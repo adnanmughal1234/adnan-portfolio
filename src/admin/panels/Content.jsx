@@ -25,7 +25,11 @@ export const ProfilePanel = () => (
     <Card title="Basic info" description="Your name and role appear at the top of every template.">
       <Grid>
         <Text path={["profile", "name"]} label="Full name" />
-        <Text path={["profile", "shortName"]} label="Short name" hint="Used as the logo in some templates." />
+        <Text
+          path={["profile", "shortName"]}
+          label="Short name"
+          hint="Used in the Terminal and Code Editor templates."
+        />
         <Text path={["profile", "role"]} label="Role / job title" placeholder="SQA Engineer" />
         <Text path={["profile", "experienceYears"]} label="Years of experience" type="number" />
         <Text path={["profile", "location"]} label="Location" placeholder="Lahore, Pakistan" />
