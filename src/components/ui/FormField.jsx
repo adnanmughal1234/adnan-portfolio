@@ -13,7 +13,7 @@ const FormField = ({ field, value, error, onChange }) => {
     autoComplete,
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? errorId : undefined,
-    className: `w-full rounded-lg border bg-navy-950 px-4 py-3 text-white placeholder:text-slate-500 outline-none transition-colors duration-200 focus:border-cyan-400 ${
+    className: `w-full rounded-lg border bg-navy-950 px-4 py-3 text-white placeholder:text-slate-500 outline-none transition-colors duration-200 focus:border-brand-400 ${
       error ? "border-red-500" : "border-white/10"
     }`,
   };

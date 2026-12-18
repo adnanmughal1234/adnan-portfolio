@@ -1,13 +1,8 @@
-import { profile } from "./site";
-
-/** Contact section text, form fields and validation messages. */
-export const contactSection = {
-  eyebrow: "Get in touch",
-  title: "Contact.",
-  submitLabel: "Send",
-  sendingLabel: "Sending...",
-  successMessage: "Message sent successfully! I'll get back to you soon.",
-  errorMessage: "Failed to send message. Please try again later.",
+/**
+ * Contact form fields and validation (texts like the title / button live in
+ * src/data/portfolio.json and are editable from /admin).
+ */
+export const contactSettings = {
   statusTimeoutMs: 5000,
 };
 
@@ -50,14 +45,10 @@ export const contactFields = [
   },
 ];
 
-/**
- * EmailJS settings. Keys are read from .env / .env.local
- * (see README). `recipientName` is sent as `to_name`.
- */
+/** EmailJS settings. Keys are read from .env / .env.local (see README). */
 export const emailConfig = {
   publicKey: process.env.REACT_APP_EMAILJS_PUBLIC_KEY,
   serviceId: process.env.REACT_APP_EMAILJS_SERVICE_ID,
   templateId: process.env.REACT_APP_EMAILJS_TEMPLATE_ID,
   autoReplyTemplateId: process.env.REACT_APP_EMAILJS_AUTO_REPLY_ID,
-  recipientName: profile.name,
 };

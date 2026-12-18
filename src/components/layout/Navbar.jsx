@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { navLinks, navbar } from "../../config";
+import { usePortfolio } from "../../data/PortfolioContext";
 import useActiveSection from "../../hooks/useActiveSection";
 import useScrolled from "../../hooks/useScrolled";
 import useScrollProgress from "../../hooks/useScrollProgress";
@@ -7,11 +7,12 @@ import Icon from "../ui/Icon";
 import DesktopLinks from "./DesktopLinks";
 import MobileMenu from "./MobileMenu";
 
-const sectionIds = navLinks.map((link) => link.id);
-
 const Navbar = () => {
+  const { navLinks, data } = usePortfolio();
   const [open, setOpen] = useState(false);
-  const active = useActiveSection(sectionIds);
+  const active = useActiveSection(navLinks.map((link) => link.id));
+  const resumeHref = data.profile.resumeUrl;
+  const mobileCta = data.hero.secondaryCta;
   const scrolled = useScrolled(20);
   const progressRef = useScrollProgress();
 
@@ -53,32 +54,32 @@ const Navbar = () => {
           >
             <DesktopLinks active={active} />
 
-            {navbar.resumeCta && (
+            {resumeHref && (
               <>
                 <span className="mx-2 hidden h-6 w-px bg-white/10 md:block" aria-hidden="true" />
                 <a
-                  href={navbar.resumeCta.href}
+                  href={resumeHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-cta hidden md:inline-flex"
                 >
                   <Icon name="document" size={17} />
-                  {navbar.resumeCta.label}
+                  {data.nav.resume || "Resume"}
                 </a>
               </>
             )}
 
             <div className="flex w-full items-center justify-between md:hidden">
-              <a href={navbar.mobileCta.href} onClick={handleNavClick} className="nav-cta">
+              <a href={mobileCta.href} onClick={handleNavClick} className="nav-cta">
                 <Icon name="chat" size={17} />
-                {navbar.mobileCta.label}
+                {mobileCta.label}
               </a>
               <button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-expanded={open}
                 aria-controls="mobile-menu"
-                aria-label={open ? navbar.closeMenuLabel : navbar.openMenuLabel}
+                aria-label={open ? "Close menu" : "Open menu"}
                 className={`nav-burger ${open ? "is-open" : ""}`}
               >
                 <span />

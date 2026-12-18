@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { contactFields, contactSection, emailConfig } from "../config";
+import { contactFields, contactSettings, emailConfig } from "../config";
 
 const emptyForm = Object.fromEntries(contactFields.map((f) => [f.name, ""]));
 
@@ -15,7 +15,7 @@ const validate = (values) => {
 };
 
 /** Form state, validation and EmailJS submission for the contact form. */
-export default function useContactForm() {
+export default function useContactForm(recipientName = "") {
   const [values, setValues] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
@@ -26,7 +26,7 @@ export default function useContactForm() {
   const showStatus = (next) => {
     setStatus(next);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setStatus("idle"), contactSection.statusTimeoutMs);
+    timer.current = setTimeout(() => setStatus("idle"), contactSettings.statusTimeoutMs);
   };
 
   const handleChange = useCallback((e) => {
@@ -48,7 +48,7 @@ export default function useContactForm() {
     setStatus("sending");
 
     try {
-      const { publicKey, serviceId, templateId, autoReplyTemplateId, recipientName } = emailConfig;
+      const { publicKey, serviceId, templateId, autoReplyTemplateId } = emailConfig;
       if (!publicKey || !serviceId || !templateId) {
         throw new Error("EmailJS is not configured. Check the REACT_APP_EMAILJS_* values in .env");
       }

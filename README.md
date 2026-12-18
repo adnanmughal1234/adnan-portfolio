@@ -41,37 +41,92 @@ Project mein `package-lock.json` mojood hai. Is ke bajaye `npm ci` bhi use kiya 
 npm ci
 ```
 
-## Content aur settings kahan change karein
+## Admin panel (`/admin`)
 
-Saara text, links aur data `src/config/` folder mein hai. Component files ko chhune ki zaroorat nahi:
+Website ka saara content ab admin panel se change hota hai. Code chhune ki zaroorat nahi.
 
-| File | Kya change hota hai |
+- Website kholein aur address ke aakhir mein `/admin` lagayein, maslan `https://adnan-sqa.vercel.app/admin`
+- Password daalein (jo aap ne Vercel mein `ADMIN_PASSWORD` rakha hai)
+- Left side se section chunein: Templates, Colors & fonts, Profile, About, Experience, Skills, Projects, Links & resume, Contact, Sections & SEO
+- Right side par **Live preview** hai: har change foran dikhta hai (Desktop / Tablet / Mobile)
+- **Publish** dabayein: changes GitHub par commit hote hain aur Vercel 1–2 minute mein live website update kar deta hai. Top bar mein "Deploying…" aur phir "✓ Live" dikhega.
+
+Images (project screenshots, skill icons, photo) upload karte waqt browser khud unhein chhota karke `.webp` bana deta hai. Resume PDF bhi upload ho sakti hai (3 MB tak).
+
+Aap ke unsaved changes browser mein mehfooz rehte hain. Page band ho jaye to dobara login par "Restore" ka option milega. "Sections & SEO" mein poore data ka backup download bhi kar sakte hain.
+
+### Templates
+
+25 templates hain (`src/templates/registry.js`): Cosmic 3D (purana design), Aurora Glass, Clean Minimal, Midnight Pro, Neon Cyber, Swiss Grid, Soft Clay, Mono Paper, Ocean Gradient, Bento Dark / Light / Pastel, Split Slate / Paper / Sunset, Terminal Green, Retro Amber, Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Classic Resume, Modern CV.
+
+Har template ke colors, fonts aur corners "Colors & fonts" se change ho sakte hain. Har template apni settings yaad rakhta hai.
+
+Kisi template ko bina change kiye dekhna ho to website ke address ke sath `?template=` lagayein, maslan `/?template=bento-dark`.
+
+### Admin panel ki pehli dafa setup (sirf ek baar)
+
+**1. GitHub token banayein**
+
+1. GitHub par jayein: Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+2. Name: `portfolio-admin`, Expiration apni marzi se (maslan 1 saal)
+3. Repository access: **Only select repositories** → `adnan-portfolio`
+4. Permissions → Repository permissions:
+   - **Contents**: Read and write
+   - **Commit statuses**: Read-only (deploy status dikhane ke liye)
+5. Generate karein aur token copy karein. Ye token kisi ko na dikhayein aur chat mein paste na karein.
+
+**2. Vercel mein Environment Variables add karein**
+
+Vercel → apna project → Settings → Environment Variables. Ye add karein (Production ke liye):
+
+| Name | Value |
 | --- | --- |
-| `src/config/site.js` | Naam, role, experience ke saal (`experienceYears`), hero aur About ka text, page title/description, footer |
-| `src/config/navigation.js` | Menu links, social links (LinkedIn, GitHub, Email, Resume) |
-| `src/config/skills.js` | Skills ki list aur icons |
-| `src/config/projects.js` | Work section ke projects (naam, screenshot, live/GitHub link) |
-| `src/config/contact.js` | Contact form ke labels, placeholders, validation messages |
-| `src/config/animation.js` | Animation speed, galaxy stars aur 3D earth ki settings |
-| `tailwind.config.js` | Theme colors, font aur content width |
+| `ADMIN_PASSWORD` | Admin panel ka mazboot password |
+| `GITHUB_TOKEN` | Upar wala GitHub token |
+| `GITHUB_REPO` | `adnanmughal1234/adnan-portfolio` (optional, yehi default hai) |
+| `GITHUB_BRANCH` | `main` (optional; wohi branch jahan se Vercel deploy karta hai) |
 
-Text mein `{years}` likhne se woh khud `experienceYears` ki value se badal jata hai.
+Save karne ke baad Deployments mein jaa kar latest deployment ko **Redeploy** karein, taake nayi settings lag jayein.
 
-Naya project ya skill add karne ke liye image `src/assets/projects/` ya `src/assets/skills/` mein rakhein (`.webp` behtar hai, project screenshot takreeban 800px wide), config file mein import karein aur list mein entry add karein.
+**3. Check karein**
+
+`/admin` kholein, login karein, koi chhota change karein aur Publish dabayein. GitHub par naya commit aayega aur Vercel khud deploy karega.
+
+### Local computer par admin panel
+
+`.env.local` mein `ADMIN_PASSWORD=...` likhein aur `npm start` chalayein, phir `http://localhost:3000/admin` kholein.
+
+- Agar `.env.local` mein `GITHUB_TOKEN` **nahi** hai to Publish files seedha computer par save karta hai (`src/data/portfolio.json` aur `public/uploads/`). Phir khud commit aur push karein.
+- Agar `GITHUB_TOKEN` hai to local se bhi seedha GitHub par commit hota hai.
+
+## Content kahan hai (code ke liye)
+
+| Jagah | Kya hai |
+| --- | --- |
+| `src/data/portfolio.json` | Saara content aur chuna hua template (admin panel yehi file update karta hai) |
+| `public/images/`, `public/uploads/` | Images aur uploads |
+| `src/templates/` | Templates, layouts, theme (colors/fonts) |
+| `src/admin/` | Admin panel |
+| `api/` | Admin ke server functions (login, save, status) jo Vercel par chalte hain |
+| `src/config/contact.js` | Contact form ke fields aur validation |
+| `src/config/animation.js` | Animation, galaxy aur 3D earth ki settings |
+
+Text mein `{years}` likhne se woh khud "Years of experience" ki value se badal jata hai.
 
 ## Project structure
 
 ```text
+api/             admin API (Vercel serverless): login, data, save, status
 src/
-  config/        saara editable content
-  components/
-    layout/      Navbar, MobileMenu, SocialSidebar, Footer
-    sections/    Home, About, Skills, Work, Contact
-    cards/       SkillCard, ProjectCard
-    ui/          Section, SectionHeading, Reveal, ButtonLink, FormField, Icon
-    three/       GalaxyBackground, EarthCanvas (lazy load hote hain)
+  data/          portfolio.json + PortfolioContext
+  templates/     registry (25 templates), theme, layouts/, shared/
+  admin/         admin panel (panels, fields, upload helper)
+  components/    Cosmic 3D template ke components
   hooks/         useInView, useActiveSection, useScrolled, useContactForm
-  assets/        optimized .webp images
+  config/        contact form + animation settings
+public/
+  images/        project aur skill images
+  uploads/       admin se upload hui files
 ```
 
 ## EmailJS settings

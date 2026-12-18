@@ -1,0 +1,313 @@
+{
+  "profile": {
+    "name": "Muhammad Adnan",
+    "shortName": "Adnan",
+    "role": "SQA Engineer",
+    "tagline": "Manual & Automation Testing | Web, Mobile & API",
+    "experienceYears": 2,
+    "location": "Lahore, Pakistan",
+    "email": "adnanmughal03rgc@gmail.com",
+    "avatar": "",
+    "resumeUrl": "https://drive.google.com/file/d/1wk2_qjU_7nCbNSXKuWx7TWFb8kbxMLim/view?usp=sharing",
+    "availability": "Open to new opportunities"
+  },
+  "meta": {
+    "title": "Muhammad Adnan | SQA Engineer",
+    "description": "Portfolio of Muhammad Adnan, an SQA Engineer specializing in manual, automation, API and performance testing for web and mobile apps."
+  },
+  "hero": {
+    "greeting": "Hi, my name is",
+    "headline": "I'm an SQA Engineer.",
+    "intro": "I specialize in ensuring the quality, reliability, and performance of web applications through comprehensive testing and analysis. With {years} years of experience in manual and automated QA, I'm passionate about delivering seamless user experiences by identifying issues early, optimizing testing processes, and collaborating closely with development teams to ensure every release meets the highest standards.",
+    "primaryCta": {
+      "label": "View Work",
+      "href": "#work"
+    },
+    "secondaryCta": {
+      "label": "Contact Me",
+      "href": "#contact"
+    }
+  },
+  "about": {
+    "title": "About",
+    "lead": "Hi. I'm Muhammad Adnan, nice to meet you. Please take a look around.",
+    "body": "I'm an SQA Engineer with {years} years of hands-on experience in ensuring the quality, functionality, and reliability of web and mobile applications. I specialize in designing and executing manual and automated test cases, identifying bugs, and collaborating with development teams to deliver flawless user experiences. Skilled in tools like Selenium, Postman, and JIRA, I'm passionate about maintaining high-quality standards, optimizing test processes, and contributing to products that enhance user satisfaction and performance.",
+    "highlight": "{years} years"
+  },
+  "stats": [
+    {
+      "id": "years",
+      "value": "{years}+",
+      "label": "Years experience"
+    },
+    {
+      "id": "products",
+      "value": "7+",
+      "label": "Products tested"
+    },
+    {
+      "id": "platforms",
+      "value": "5",
+      "label": "Platforms covered"
+    }
+  ],
+  "experienceSection": {
+    "title": "Experience",
+    "subtitle": "Where I've worked and what I've done:"
+  },
+  "experience": [
+    {
+      "id": "vtechnocrat",
+      "role": "Software Quality Assurance Engineer",
+      "company": "Vtechnocrat",
+      "location": "Lahore, Pakistan",
+      "period": "Aug 2024 – Present",
+      "description": "Testing 7+ production web and mobile products end to end, from requirement review to release sign-off.",
+      "highlights": [
+        "Design and execute detailed test scenarios and test cases covering positive, negative and edge-case flows.",
+        "Validate REST APIs with Postman and run load tests with JMeter.",
+        "Automate regression test cases with Selenium WebDriver (Java), reducing manual re-testing effort.",
+        "Log, prioritise and track defects in Jira, Confluence and Trello."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "bscs",
+      "degree": "BS Computer Science",
+      "school": "University of Sargodha",
+      "period": "2020 – 2024"
+    }
+  ],
+  "skillsSection": {
+    "title": "Skills",
+    "subtitle": "These are the technologies I've worked with:"
+  },
+  "skills": [
+    {
+      "id": "manual",
+      "label": "Manual Testing",
+      "icon": "/images/skills/manual.webp"
+    },
+    {
+      "id": "automation",
+      "label": "Automation Testing",
+      "icon": "/images/skills/automation.webp"
+    },
+    {
+      "id": "android",
+      "label": "Android Testing",
+      "icon": "/images/skills/android.webp"
+    },
+    {
+      "id": "ios",
+      "label": "iOS Testing",
+      "icon": "/images/skills/ios.webp"
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "icon": "/images/skills/java.webp"
+    },
+    {
+      "id": "performance",
+      "label": "Performance Testing",
+      "icon": "/images/skills/performance.webp"
+    },
+    {
+      "id": "api",
+      "label": "API Testing",
+      "icon": "/images/skills/api.webp"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "icon": "/images/skills/github.webp"
+    },
+    {
+      "id": "sql",
+      "label": "SQL",
+      "icon": "/images/skills/sql.webp"
+    },
+    {
+      "id": "html",
+      "label": "HTML",
+      "icon": "/images/skills/html.webp"
+    },
+    {
+      "id": "css",
+      "label": "CSS",
+      "icon": "/images/skills/css.webp"
+    },
+    {
+      "id": "bootstrap",
+      "label": "Bootstrap",
+      "icon": "/images/skills/boot.webp"
+    }
+  ],
+  "workSection": {
+    "title": "Work",
+    "subtitle": "Check out some of my recent work:",
+    "liveLabel": "Live",
+    "codeLabel": "Code"
+  },
+  "projects": [
+    {
+      "id": "biostarks",
+      "name": "BioStarks Results Portal",
+      "description": "Health results portal for lab test reports.",
+      "tags": [
+        "Web",
+        "Healthcare"
+      ],
+      "image": "/images/projects/biostarks.webp",
+      "github": "",
+      "live": "https://results.biostarks.com/welcome"
+    },
+    {
+      "id": "survey",
+      "name": "Survey Project",
+      "description": "Online survey app with multi-step forms.",
+      "tags": [
+        "Web"
+      ],
+      "image": "/images/projects/adeeb-survey.webp",
+      "github": "",
+      "live": "https://survey-project-five.vercel.app/"
+    },
+    {
+      "id": "vehicle-report",
+      "name": "Vehicle Report",
+      "description": "Car evaluation and analytics. Validated functionality, data accuracy and performance across user apps and the admin panel.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS"
+      ],
+      "image": "/images/projects/vehiclereport-me.webp",
+      "github": "",
+      "live": "https://vehiclereport.me/"
+    },
+    {
+      "id": "beewell",
+      "name": "BeeWell App",
+      "description": "Home services marketplace. Validated booking workflows for electrician, plumber, car wash and mechanic services.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS"
+      ],
+      "image": "/images/projects/beewellapp-com.webp",
+      "github": "",
+      "live": "https://beewellapp.com/"
+    },
+    {
+      "id": "yoga-with-emilia",
+      "name": "Yoga With Emilia",
+      "description": "Yoga classes and booking website.",
+      "tags": [
+        "Web"
+      ],
+      "image": "/images/projects/yogawithemilia-com.webp",
+      "github": "",
+      "live": "https://yogawithemilia.com/"
+    },
+    {
+      "id": "mamus",
+      "name": "Mamus UK",
+      "description": "E-commerce store for the UK market.",
+      "tags": [
+        "Web",
+        "E-commerce"
+      ],
+      "image": "/images/projects/mamus-co-uk.webp",
+      "github": "",
+      "live": "https://mamus.co.uk/"
+    },
+    {
+      "id": "learn-quraan",
+      "name": "Learn Quraan UK",
+      "description": "Online Quran learning platform.",
+      "tags": [
+        "Web",
+        "Education"
+      ],
+      "image": "/images/projects/learnquraan-co-uk.webp",
+      "github": "",
+      "live": "https://www.learnquraan.co.uk/"
+    },
+    {
+      "id": "gcc-marketing",
+      "name": "GCC Marketing",
+      "description": "Marketing agency website.",
+      "tags": [
+        "Web"
+      ],
+      "image": "/images/projects/gcc-marketing-com.webp",
+      "github": "",
+      "live": "https://www.gcc-marketing.com/"
+    }
+  ],
+  "contactSection": {
+    "eyebrow": "Get in touch",
+    "title": "Contact.",
+    "subtitle": "Have a project or a role in mind? Send me a message.",
+    "submitLabel": "Send",
+    "sendingLabel": "Sending...",
+    "successMessage": "Message sent successfully! I'll get back to you soon.",
+    "errorMessage": "Failed to send message. Please try again later."
+  },
+  "socialLinks": [
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "href": "https://www.linkedin.com/in/m-adnan3/",
+      "color": "#3b9cff"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "icon": "github",
+      "href": "https://github.com/adnanmughal1234",
+      "color": "#e6edf3"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "icon": "email",
+      "href": "https://mail.google.com/mail/?view=cm&to=adnanmughal03rgc@gmail.com&su=Portfolio%20Inquiry",
+      "color": "#2dd4bf"
+    },
+    {
+      "id": "resume",
+      "label": "Resume",
+      "icon": "resume",
+      "href": "https://drive.google.com/file/d/1wk2_qjU_7nCbNSXKuWx7TWFb8kbxMLim/view?usp=sharing",
+      "color": "#a78bfa"
+    }
+  ],
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "experience": "Experience",
+    "skills": "Skills",
+    "work": "Work",
+    "contact": "Contact",
+    "resume": "Resume"
+  },
+  "footer": {
+    "text": "Designed & built by Muhammad Adnan"
+  },
+  "sections": {
+    "about": true,
+    "experience": true,
+    "skills": true,
+    "work": true,
+    "contact": true
+  },
+  "theme": {
+    "template": "cosmic",
+    "custom": {}
+  }
+}

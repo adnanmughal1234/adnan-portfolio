@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from "react";
-import { contactFields, contactSection } from "../../config";
+import { contactFields } from "../../config";
+import { usePortfolio } from "../../data/PortfolioContext";
 import useContactForm from "../../hooks/useContactForm";
 import useInView from "../../hooks/useInView";
 import Section from "../ui/Section";
@@ -26,15 +27,14 @@ const EarthPanel = () => {
   );
 };
 
-const statusStyles = {
-  success: { className: "text-green-400", text: contactSection.successMessage },
-  error: { className: "text-red-400", text: contactSection.errorMessage },
-};
-
 const Contact = () => {
-  const { values, errors, status, handleChange, handleSubmit } = useContactForm();
+  const { contactSection, profile } = usePortfolio().data;
+  const { values, errors, status, handleChange, handleSubmit } = useContactForm(profile.name);
   const sending = status === "sending";
-  const feedback = statusStyles[status];
+  const feedback = {
+    success: { className: "text-green-400", text: contactSection.successMessage },
+    error: { className: "text-red-400", text: contactSection.errorMessage },
+  }[status];
 
   return (
     <Section id="contact" containerClassName="flex min-h-screen flex-col justify-center py-24">
@@ -57,7 +57,7 @@ const Contact = () => {
             <button
               type="submit"
               disabled={sending}
-              className="btn bg-blue-500 px-8 py-3 text-white shadow-md hover:bg-blue-600 disabled:cursor-wait disabled:opacity-70"
+              className="btn bg-brand2-500 px-8 py-3 text-white shadow-md hover:bg-brand2-600 disabled:cursor-wait disabled:opacity-70"
             >
               {sending ? contactSection.sendingLabel : contactSection.submitLabel}
             </button>

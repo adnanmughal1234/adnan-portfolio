@@ -2,8 +2,8 @@ import React from "react";
 
 const variants = {
   primary:
-    "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-900/30 hover:brightness-110",
-  outline: "border border-cyan-400/60 text-cyan-300 hover:bg-cyan-400/10",
+    "bg-gradient-to-r from-brand-500 to-brand2-600 text-white shadow-lg shadow-brand-600/30 hover:brightness-110",
+  outline: "border border-brand-400/60 text-brand-300 hover:bg-brand-400/10",
   light: "bg-white/90 text-slate-900 shadow hover:bg-white",
 };
 

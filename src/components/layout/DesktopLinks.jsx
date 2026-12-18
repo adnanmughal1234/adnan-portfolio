@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { navLinks } from "../../config";
+import { usePortfolio } from "../../data/PortfolioContext";
 import Icon from "../ui/Icon";
 
 /**
@@ -7,6 +7,7 @@ import Icon from "../ui/Icon";
  * The pill moves with transform only, so it animates smoothly.
  */
 const DesktopLinks = ({ active }) => {
+  const { navLinks } = usePortfolio();
   const listRef = useRef(null);
   const [indicator, setIndicator] = useState(null);
 
@@ -37,7 +38,7 @@ const DesktopLinks = ({ active }) => {
             : { opacity: 0 }
         }
       />
-      {navLinks.map(({ id, label, icon }) => (
+      {navLinks.map(({ id, label }) => (
         <li key={id}>
           <a
             href={`#${id}`}
@@ -45,7 +46,7 @@ const DesktopLinks = ({ active }) => {
             aria-current={active === id ? "page" : undefined}
             className={`nav-link ${active === id ? "is-active" : ""}`}
           >
-            {icon && <Icon name={icon} size={17} className="nav-link-icon" />}
+            <Icon name={id} size={17} className="nav-link-icon" />
             <span>{label}</span>
           </a>
         </li>

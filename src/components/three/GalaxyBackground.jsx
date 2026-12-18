@@ -50,9 +50,11 @@ const GalaxyBackground = () => {
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(positions, 3));
+    // Stars follow the theme's primary color.
+    const primary = getComputedStyle(document.documentElement).getPropertyValue("--c-primary").trim();
     const material = new PointsMaterial({
       size: settings.size,
-      color: settings.color,
+      color: primary || settings.color,
       opacity: settings.opacity,
       transparent: true,
       depthWrite: false,
