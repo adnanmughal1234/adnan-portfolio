@@ -41,6 +41,39 @@ Project mein `package-lock.json` mojood hai. Is ke bajaye `npm ci` bhi use kiya 
 npm ci
 ```
 
+## Content aur settings kahan change karein
+
+Saara text, links aur data `src/config/` folder mein hai. Component files ko chhune ki zaroorat nahi:
+
+| File | Kya change hota hai |
+| --- | --- |
+| `src/config/site.js` | Naam, role, experience ke saal (`experienceYears`), hero aur About ka text, page title/description, footer |
+| `src/config/navigation.js` | Menu links, social links (LinkedIn, GitHub, Email, Resume) |
+| `src/config/skills.js` | Skills ki list aur icons |
+| `src/config/projects.js` | Work section ke projects (naam, screenshot, live/GitHub link) |
+| `src/config/contact.js` | Contact form ke labels, placeholders, validation messages |
+| `src/config/animation.js` | Animation speed, galaxy stars aur 3D earth ki settings |
+| `tailwind.config.js` | Theme colors, font aur content width |
+
+Text mein `{years}` likhne se woh khud `experienceYears` ki value se badal jata hai.
+
+Naya project ya skill add karne ke liye image `src/assets/projects/` ya `src/assets/skills/` mein rakhein (`.webp` behtar hai, project screenshot takreeban 800px wide), config file mein import karein aur list mein entry add karein.
+
+## Project structure
+
+```text
+src/
+  config/        saara editable content
+  components/
+    layout/      Navbar, MobileMenu, SocialSidebar, Footer
+    sections/    Home, About, Skills, Work, Contact
+    cards/       SkillCard, ProjectCard
+    ui/          Section, SectionHeading, Reveal, ButtonLink, FormField, Icon
+    three/       GalaxyBackground, EarthCanvas (lazy load hote hain)
+  hooks/         useInView, useActiveSection, useScrolled, useContactForm
+  assets/        optimized .webp images
+```
+
 ## EmailJS settings
 
 Contact form ke liye project ke root mein `.env.local` naam ki file banayein aur EmailJS ki apni values enter karein:

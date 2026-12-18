@@ -2,29 +2,217 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800;900&display=swap');
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @layer base {
-    body {
-        @apply font-[Raleway];
-    }
-    li {
-        @apply px-4;
-        @apply cursor-pointer
-    }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-navy-950 font-sans text-slate-300 antialiased;
+    overflow-x: hidden;
+  }
+
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-cyan-400 ring-offset-2 ring-offset-navy-950;
+  }
+
+  ::selection {
+    @apply bg-cyan-500/30 text-white;
+  }
 }
 
-.content-div {
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-    height: 250px;
+@layer components {
+  .section-bg {
+    @apply bg-gradient-to-b from-navy-950 to-navy-900;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold;
+    transition:
+      transform 0.2s var(--ease-out),
+      filter 0.2s,
+      background-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+
+  .card {
+    @apply rounded-xl border border-white/10 bg-white/5 shadow-md;
+    transition:
+      transform 0.3s var(--ease-out),
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+  .card:hover {
+    @apply border-cyan-400/40 bg-white/10;
+    transform: translateY(-4px);
+  }
+
+  .nav-link {
+    @apply relative block px-4 py-2 text-base text-slate-300 transition-colors duration-200 hover:text-cyan-300;
+  }
+  .nav-link::after {
+    content: "";
+    @apply absolute bottom-0 left-4 right-4 h-0.5 rounded bg-cyan-400;
+    transform: scaleX(0);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .nav-link.is-active {
+    @apply font-semibold text-cyan-400;
+  }
+  .nav-link.is-active::after,
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .social-tab {
+    @apply flex h-14 w-40 items-center justify-between px-4 text-slate-100;
+    transform: translateX(-6.25rem);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .social-tab:hover,
+  .social-tab:focus-visible {
+    transform: translateX(0);
+  }
+
+  .project-card {
+    @apply relative aspect-video overflow-hidden rounded-xl bg-navy-800 shadow-lg shadow-black/40;
+  }
+  .project-overlay {
+    @apply absolute inset-0 flex flex-col items-center justify-center bg-navy-950/75 p-4 text-center;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  /* Hover devices: reveal details on hover/focus. Touch devices keep them visible. */
+  @media (hover: hover) {
+    .project-overlay {
+      opacity: 0;
+    }
+    .project-card:hover .project-overlay,
+    .project-card:focus-within .project-overlay {
+      opacity: 1;
+    }
+  }
 }
 
-.content-div:hover {
-    background-image: linear-gradient(
-        to right,
-        rgba(112, 157, 255, 0.8),
-        hsla(242, 74%, 61%, 0.8)   
-    )!important;
+/* ---------- Animations ---------- */
+
+/* Scroll reveal (driven by components/ui/Reveal.jsx) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity var(--reveal-duration, 550ms) var(--ease-out),
+    transform var(--reveal-duration, 550ms) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* Once revealed, hover transitions on cards run without the stagger delay. */
+.reveal.card.is-visible {
+  transition:
+    opacity var(--reveal-duration, 550ms) var(--ease-out),
+    transform 0.3s var(--ease-out),
+    border-color 0.3s,
+    background-color 0.3s;
+  transition-delay: var(--reveal-delay, 0ms), 0ms, 0ms, 0ms;
+}
+.reveal.card.is-visible:hover {
+  transform: translateY(-4px);
+}
+
+/* Hero entrance */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-in > * {
+  animation: rise-in 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Galaxy + earth fade in once WebGL is ready (no pop-in). */
+.galaxy {
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.galaxy.is-ready {
+  opacity: 1;
+}
+.galaxy-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.earth-placeholder {
+  @apply mx-auto aspect-square h-1/2 rounded-full bg-cyan-500/10;
+  margin-top: 25%;
+  animation: pulse-soft 1.6s ease-in-out infinite;
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Mobile menu */
+.mobile-menu {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s linear 0.25s;
+}
+.mobile-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.25s ease;
+}
+.mobile-menu-item {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+.mobile-menu.is-open .mobile-menu-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 50ms + 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
