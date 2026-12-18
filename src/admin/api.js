@@ -54,6 +54,8 @@ export const api = {
   save: (payload) => request("/api/save", { method: "POST", body: payload }),
   status: (sha) => request(`/api/status?sha=${sha}`),
   adminPathInfo: () => request("/api/admin-path"),
+  changePassword: (password, newPassword, code) =>
+    request("/api/change-password", { method: "POST", body: { password, newPassword, code } }),
   changeAdminPath: (newPath, password, code) =>
     request("/api/admin-path", { method: "POST", body: { newPath, password, code } }),
 };

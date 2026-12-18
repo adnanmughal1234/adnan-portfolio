@@ -395,6 +395,7 @@ export const SettingsPanel = () => {
         <BackupTools />
       </Card>
       <AdminPathCard />
+      <PasswordCard />
     </>
   );
 };
@@ -537,7 +538,7 @@ const AdminPathCard = () => {
             </div>
           </Field>
           <Grid>
-            <Field id={ids.pw} label="Your password (to confirm)">
+            <Field id={ids.pw} label="Current password (to confirm)">
               <SecretInput
                 id={ids.pw}
                 label="password"
@@ -566,6 +567,129 @@ const AdminPathCard = () => {
             disabled={!valid || !password || (info?.totp && code.length !== 6) || busy}
           >
             {busy ? "Saving…" : "Change address"}
+          </button>
+        </form>
+      )}
+    </Card>
+  );
+};
+
+/** Change the admin password: current one, new one twice (+ 2FA code if on). */
+const PasswordCard = () => {
+  const { notify } = useAdmin();
+  const ids = { cur: useId(), next: useId(), again: useId(), code: useId() };
+  const [totp, setTotp] = useState(false);
+  const [form, setForm] = useState({ cur: "", next: "", again: "", code: "" });
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+  const set = (k) => (e) =>
+    setForm((f) => ({ ...f, [k]: k === "code" ? e.target.value.replace(/\D/g, "") : e.target.value }));
+
+  useEffect(() => {
+    api
+      .adminPathInfo()
+      .then((r) => setTotp(Boolean(r.totp)))
+      .catch(() => {});
+  }, []);
+
+  const tooShort = form.next.length > 0 && form.next.length < 12;
+  const mismatch = form.again.length > 0 && form.again !== form.next;
+  const same = form.next.length > 0 && form.next === form.cur;
+  const ready =
+    form.cur &&
+    form.next.length >= 12 &&
+    form.again === form.next &&
+    !same &&
+    (!totp || form.code.length === 6);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    try {
+      const res = await api.changePassword(form.cur, form.next, form.code);
+      setForm({ cur: "", next: "", again: "", code: "" });
+      setDone(res);
+      if (res.mode === "local") {
+        notify("Password changed. Please log in with the new password.", "success");
+        setTimeout(() => window.location.reload(), 1800);
+      } else {
+        notify("Password saved. The new password works in 1–2 minutes.", "success");
+      }
+    } catch (err) {
+      notify(err.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card title="🔑 Change password" description="Enter your current password, then the new one twice.">
+      {done?.mode === "github" ? (
+        <p className="adm-hint">
+          New password saved. It starts working after Vercel finishes deploying (1–2 minutes); until then use
+          the old one. After that you will be logged out and can log in with the new password.
+        </p>
+      ) : (
+        <form onSubmit={submit}>
+          <Field id={ids.cur} label="Current (old) password">
+            <SecretInput
+              id={ids.cur}
+              label="current password"
+              value={form.cur}
+              autoComplete="current-password"
+              onChange={set("cur")}
+            />
+          </Field>
+          <Grid>
+            <Field
+              id={ids.next}
+              label="New password"
+              hint={
+                tooShort
+                  ? "At least 12 characters."
+                  : same
+                    ? "Must be different from the current password."
+                    : "At least 12 characters. Mix letters, numbers and symbols."
+              }
+            >
+              <SecretInput
+                id={ids.next}
+                label="new password"
+                value={form.next}
+                autoComplete="new-password"
+                onChange={set("next")}
+              />
+            </Field>
+            <Field
+              id={ids.again}
+              label="Confirm new password"
+              hint={mismatch ? "Passwords don't match." : form.again && !mismatch ? "✓ Matches" : ""}
+            >
+              <SecretInput
+                id={ids.again}
+                label="new password"
+                value={form.again}
+                autoComplete="new-password"
+                onChange={set("again")}
+              />
+            </Field>
+          </Grid>
+          {totp && (
+            <Field id={ids.code} label="Authenticator code">
+              <input
+                id={ids.code}
+                className="adm-input"
+                inputMode="numeric"
+                maxLength={6}
+                value={form.code}
+                autoComplete="one-time-code"
+                onChange={set("code")}
+              />
+            </Field>
+          )}
+          <button type="submit" className="adm-btn adm-btn-primary" disabled={!ready || busy}>
+            {busy ? "Saving…" : "Change password"}
           </button>
         </form>
       )}

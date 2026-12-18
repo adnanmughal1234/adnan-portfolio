@@ -66,10 +66,12 @@ Kisi template ko bina change kiye dekhna ho to website ke address ke sath `?temp
 
 ### Security
 
-- **Khufia URL**: admin ka address server par check hota hai aur website ke code mein nahi hota. Panel se badla hua address `api/_lib/admin-path.json` mein sirf hash ki shakal mein save hota hai. Mushkil address (maslan `/my-panel-7k2x`) zyada mehfooz hai.
+- **Khufia URL**: admin ka address server par check hota hai aur website ke code mein nahi hota. Panel se badla hua address aur password `api/_lib/admin-auth.json` mein sirf keyed hash ki shakal mein save hote hain (key Vercel ke `ADMIN_PASSWORD` se banti hai), is liye public GitHub repo se bhi koi inhein nahi nikal sakta. Mushkil address (maslan `/my-panel-7k2x`) zyada mehfooz hai.
 - **2FA**: password ke sath Authenticator app (Google Authenticator, Microsoft Authenticator, Authy) ka 6 digit code.
 - **Lockout**: 5 ghalat koshishon ke baad us IP ke liye 15 minute tak login band.
 - **Safe session**: login httpOnly cookie mein rehta hai (JavaScript nahi parh sakti), 4 ghante baad khud khatam. "Log out" se foran khatam.
+- **Password badlein**: admin mein **Sections & SEO → Change password** mein purana password, naya password aur dobara naya password likhein. Live site par naya password 1–2 minute (Vercel deploy) baad chalta hai.
+- **Password bhool gaye?** Vercel mein `ADMIN_PASSWORD` ki value badal kar Redeploy karein. Panel se rakha gaya password aur address khud reset ho jate hain, phir `/admin-adnan` par naye `ADMIN_PASSWORD` se login karein.
 - **Kamzor password nahi chalega**: `ADMIN_PASSWORD` kam az kam 12 characters ka hona zaroori hai.
 - Security headers (clickjacking, HSTS waghaira) `vercel.json` mein hain aur admin page search engines mein nahi aata.
 
@@ -103,7 +105,7 @@ Vercel → apna project → Settings → Environment Variables. Ye add karein (P
 | Name | Value |
 | --- | --- |
 | `ADMIN_PATH` | Optional. Rakhein to admin address yehi fix ho jata hai aur panel se nahi badalta. Na rakhein to `/admin-adnan` ya panel se rakha gaya address |
-| `ADMIN_PASSWORD` | Admin panel ka mazboot password (12+ characters) |
+| `ADMIN_PASSWORD` | Pehla admin password (12+ characters). Baad mein panel se badal sakte hain |
 | `ADMIN_TOTP_SECRET` | 2FA secret (Authenticator app wala). Khaali chhorein to 2FA band rahega, magar rakhna behtar hai |
 | `GITHUB_TOKEN` | Upar wala GitHub token |
 | `GITHUB_REPO` | `adnanmughal1234/adnan-portfolio` (optional, yehi default hai) |

@@ -20,4 +20,5 @@ module.exports = function setupProxy(app) {
   app.all("/api/save", wrap(handlers.save));
   app.all("/api/status", wrap(handlers.status));
   app.all("/api/admin-path", wrap(handlers.adminPath));
+  app.all("/api/change-password", wrap(handlers.changePassword));
 };

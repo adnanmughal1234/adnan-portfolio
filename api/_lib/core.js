@@ -5,9 +5,13 @@
  * Environment variables (Vercel → Project → Settings → Environment Variables,
  * or .env.local for local development). Generate good values with: npm run admin:secrets
  *   ADMIN_PATH         optional: fixes the admin address (then it can't be changed from the panel).
- *                      Without it the address is the one saved from the panel (api/_lib/admin-path.json,
- *                      stored only as a hash), or /admin-adnan by default.
- *   ADMIN_PASSWORD     admin password, at least 12 characters (required)
+ *                      Without it the address is the one saved from the panel, or /admin-adnan by default.
+ *   ADMIN_PASSWORD     first admin password, at least 12 characters (required). A password changed
+ *                      in the panel replaces it; changing ADMIN_PASSWORD in Vercel resets the panel's
+ *                      address and password (forgot-password recovery).
+ *
+ * Panel settings live in api/_lib/admin-auth.json. The repo is public, so only keyed hashes are
+ * stored there (HMAC / scrypt with a key derived from ADMIN_PASSWORD + ADMIN_SECRET).
  *   ADMIN_TOTP_SECRET  2-step login code secret for Google Authenticator etc. (strongly recommended)
  *   GITHUB_TOKEN       fine-grained token: this repo only, Contents read/write, Commit statuses read
  *   GITHUB_REPO        owner/name, default adnanmughal1234/adnan-portfolio
@@ -19,7 +23,7 @@ const fs = require("fs");
 const path = require("path");
 
 const DATA_PATH = "src/data/portfolio.json";
-const ADMIN_PATH_FILE = "api/_lib/admin-path.json";
+const AUTH_FILE = "api/_lib/admin-auth.json";
 const DEFAULT_ADMIN_PATH = "/admin-adnan";
 // Addresses the site itself uses; the admin can't take them over.
 const RESERVED = /^\/(api|images|uploads|static|resume|preview|index|favicon|manifest|robots)(\b|$)/i;
@@ -105,21 +109,56 @@ function sessionCookie(req, value, maxAgeSeconds) {
 
 const normalizePath = (p) => `/${String(p || "").replace(/^\/+|\/+$/g, "")}`;
 
+/* ---------- Settings saved from the panel (keyed hashes only) ---------- */
+
+const pepper = () => `${env("ADMIN_PASSWORD")}|${env("ADMIN_SECRET")}`;
+/** Short id of the current key: if ADMIN_PASSWORD changes, old panel settings are ignored. */
+const keyId = () =>
+  crypto.createHash("sha256").update(`portfolio-admin-key|${pepper()}`).digest("hex").slice(0, 16);
+
 const hashPath = (p) =>
   crypto
-    .createHash("sha256")
+    .createHmac("sha256", pepper())
     .update(`portfolio-admin-path|${normalizePath(p).toLowerCase()}`)
     .digest("hex");
 
-/** Hash saved from the admin panel (the address itself is never stored). */
-function savedPathHash() {
-  try {
-    const { hash } = JSON.parse(fs.readFileSync(path.join(__dirname, "admin-path.json"), "utf8"));
-    return /^[0-9a-f]{64}$/.test(hash || "") ? hash : "";
-  } catch {
-    return "";
-  }
+const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+
+function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync(`${pw}|${pepper()}`, salt, 32, SCRYPT);
+  return `scrypt$${salt.toString("hex")}$${key.toString("hex")}`;
 }
+
+function checkPasswordHash(pw, stored) {
+  const [kind, salt, key] = String(stored).split("$");
+  if (kind !== "scrypt" || !salt || !key) return false;
+  const got = crypto.scryptSync(`${pw}|${pepper()}`, Buffer.from(salt, "hex"), 32, SCRYPT);
+  const want = Buffer.from(key, "hex");
+  return want.length === got.length && crypto.timingSafeEqual(got, want);
+}
+
+const readAuthFile = (root) => {
+  try {
+    return JSON.parse(
+      fs.readFileSync(path.join(root || path.join(__dirname, "..", ".."), AUTH_FILE), "utf8"),
+    );
+  } catch {
+    return {};
+  }
+};
+
+/** Panel settings that belong to the current key (else empty). */
+function panelAuth() {
+  const saved = readAuthFile();
+  if (!saved || saved.key !== keyId()) return {};
+  return {
+    path: /^[0-9a-f]{64}$/.test(saved.path || "") ? saved.path : "",
+    password: /^scrypt\$/.test(saved.password || "") ? saved.password : "",
+  };
+}
+
+const savedPathHash = () => panelAuth().path;
 
 /** Where the admin address comes from: Vercel env var, the panel, or the default. */
 const pathSource = () => (env("ADMIN_PATH") ? "env" : savedPathHash() ? "panel" : "default");
@@ -208,13 +247,31 @@ function totpValid(code) {
   return [-1, 0, 1].some((d) => safeEqual(totpAt(secret, step + d), code));
 }
 
+/* ---------- Password ---------- */
+
+/** Problem with the password setup, if any (shown to the owner on login). */
+function passwordSetupError() {
+  if (!env("ADMIN_PASSWORD")) return "ADMIN_PASSWORD is not set on the server.";
+  if (!panelAuth().password && env("ADMIN_PASSWORD").length < MIN_PASSWORD) {
+    return `ADMIN_PASSWORD is too weak. Use at least ${MIN_PASSWORD} characters (letters, numbers and symbols).`;
+  }
+  return "";
+}
+
+/** The password set in the panel wins; otherwise ADMIN_PASSWORD. */
+function passwordOk(pw) {
+  if (typeof pw !== "string" || !pw || pw.length > 256) return false;
+  const stored = panelAuth().password;
+  return stored ? checkPasswordHash(pw, stored) : safeEqual(pw, env("ADMIN_PASSWORD"));
+}
+
 /* ---------- Sessions ---------- */
 
 const signingKey = () =>
   crypto
     .createHash("sha256")
     .update(
-      `portfolio-admin|${env("ADMIN_PASSWORD")}|${env("ADMIN_SECRET")}|${env("GITHUB_TOKEN")}|${currentPathHash()}|${env("ADMIN_TOTP_SECRET")}`,
+      `portfolio-admin|${pepper()}|${panelAuth().password}|${env("GITHUB_TOKEN")}|${currentPathHash()}|${env("ADMIN_TOTP_SECRET")}`,
     )
     .digest();
 
@@ -233,7 +290,7 @@ function createToken() {
 }
 
 function verifyToken(token) {
-  if (!token || typeof token !== "string" || !env("ADMIN_PASSWORD")) return false;
+  if (!token || typeof token !== "string" || passwordSetupError()) return false;
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
   const expected = b64url(crypto.createHmac("sha256", signingKey()).update(payload).digest());
@@ -379,21 +436,10 @@ function createHandlers({ localRoot } = {}) {
         error: `Too many wrong attempts. Try again in ${Math.ceil(wait / 60000)} minute(s).`,
       });
     }
-    const expected = env("ADMIN_PASSWORD");
-    if (!expected) {
-      return send(res, 500, {
-        error: "ADMIN_PASSWORD is not set on the server.",
-        missing: ["ADMIN_PASSWORD"],
-      });
-    }
-    if (expected.length < MIN_PASSWORD) {
-      return send(res, 500, {
-        error: `ADMIN_PASSWORD is too weak. Use at least ${MIN_PASSWORD} characters (letters, numbers and symbols).`,
-        missing: ["ADMIN_PASSWORD"],
-      });
-    }
+    const setupError = passwordSetupError();
+    if (setupError) return send(res, 500, { error: setupError, missing: ["ADMIN_PASSWORD"] });
     const { password, code } = await readBody(req);
-    const okPassword = typeof password === "string" && safeEqual(password, expected);
+    const okPassword = passwordOk(password);
     const okCode = totpValid(code);
     if (!okPassword || !okCode) {
       recordFail(ip);
@@ -477,6 +523,55 @@ function createHandlers({ localRoot } = {}) {
     }
   };
 
+  /** Re-checks password + 2FA code before a security change. Sends the error and returns true when denied. */
+  const recheck = async (req, res, { password, code }) => {
+    const ip = clientIp(req);
+    const wait = lockedFor(ip);
+    if (wait) {
+      send(res, 429, {
+        error: `Too many wrong attempts. Try again in ${Math.ceil(wait / 60000)} minute(s).`,
+      });
+      return true;
+    }
+    if (!passwordOk(password) || !totpValid(code)) {
+      recordFail(ip);
+      await sleep(800);
+      send(res, 401, {
+        error: env("ADMIN_TOTP_SECRET") ? "Wrong current password or code." : "Wrong current password.",
+        keepSession: true,
+      });
+      return true;
+    }
+    return false;
+  };
+
+  /** Merge `changes` into admin-auth.json (on disk locally, or one GitHub commit). */
+  const writeAuth = async (changes, message) => {
+    let current = {};
+    if (localMode()) current = readAuthFile(localRoot);
+    else {
+      try {
+        const file = await gh(`/contents/${AUTH_FILE}?ref=${encodeURIComponent(branch())}`);
+        current = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+      } catch {
+        current = {};
+      }
+    }
+    if (current.key !== keyId()) current = {}; // settings made with an old key are void
+    const json = `${JSON.stringify({ ...current, ...changes, key: keyId() }, null, 2)}\n`;
+    if (localMode()) {
+      fs.writeFileSync(path.join(localRoot, AUTH_FILE), json);
+      return { mode: "local" };
+    }
+    const missing = configError();
+    if (missing) throw Object.assign(new Error(`Missing on server: ${missing.join(", ")}`), { status: 500 });
+    const commit = await commitToGitHub(
+      [{ path: AUTH_FILE, base64: Buffer.from(json, "utf8").toString("base64") }],
+      `${message}\n\nPublished from the admin panel.`,
+    );
+    return { mode: "github", ...commit };
+  };
+
   /**
    * GET: where the admin address comes from.
    * POST { newPath, password, code }: change it (password and 2FA code asked again).
@@ -491,43 +586,39 @@ function createHandlers({ localRoot } = {}) {
         error: "The address is fixed by ADMIN_PATH in Vercel. Remove that variable to change it here.",
       });
     }
-    const ip = clientIp(req);
-    const wait = lockedFor(ip);
-    if (wait) {
-      return send(res, 429, {
-        error: `Too many wrong attempts. Try again in ${Math.ceil(wait / 60000)} minute(s).`,
-      });
-    }
     try {
-      const { newPath, password, code } = await readBody(req);
-      const okPassword = typeof password === "string" && safeEqual(password, env("ADMIN_PASSWORD"));
-      if (!okPassword || !totpValid(code)) {
-        recordFail(ip);
-        await sleep(800);
-        return send(res, 401, {
-          error: env("ADMIN_TOTP_SECRET") ? "Wrong password or code." : "Wrong password.",
-          keepSession: true,
-        });
-      }
-      const clean = validateNewPath(newPath);
-      const json = `${JSON.stringify({ hash: hashPath(clean) }, null, 2)}\n`;
-      if (localMode()) {
-        fs.writeFileSync(path.join(localRoot, ADMIN_PATH_FILE), json);
-        return send(res, 200, { mode: "local", path: clean });
-      }
-      const missing = configError();
-      if (missing) return send(res, 500, { error: `Missing on server: ${missing.join(", ")}`, missing });
-      const commit = await commitToGitHub(
-        [{ path: ADMIN_PATH_FILE, base64: Buffer.from(json, "utf8").toString("base64") }],
-        "Change admin panel address\n\nPublished from the admin panel.",
-      );
-      return send(res, 200, { mode: "github", path: clean, ...commit });
+      const body = await readBody(req);
+      if (await recheck(req, res, body)) return undefined;
+      const clean = validateNewPath(body.newPath);
+      const result = await writeAuth({ path: hashPath(clean) }, "Change admin panel address");
+      return send(res, 200, { ...result, path: clean });
     } catch (err) {
       return send(res, err.status && err.status < 500 ? err.status : 500, { error: err.message });
     }
   };
 
-  return { gate, login, logout, session, data, save, status, adminPath };
+  /** POST { password (current), newPassword, code }: change the admin password. */
+  const changePassword = async (req, res) => {
+    if (!authed(req)) return send(res, 401, { error: "Please log in again." });
+    if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
+    try {
+      const body = await readBody(req);
+      if (await recheck(req, res, body)) return undefined;
+      const next = typeof body.newPassword === "string" ? body.newPassword : "";
+      if (next.length < MIN_PASSWORD || next.length > 128) {
+        return send(res, 400, { error: `New password must be ${MIN_PASSWORD}–128 characters.` });
+      }
+      if (next === body.password) {
+        return send(res, 400, { error: "New password must be different from the current one." });
+      }
+      const result = await writeAuth({ password: hashPassword(next) }, "Change admin password");
+      return send(res, 200, result);
+    } catch (err) {
+      return send(res, err.status && err.status < 500 ? err.status : 500, { error: err.message });
+    }
+  };
+
+  return { gate, login, logout, session, data, save, status, adminPath, changePassword };
 }
 
 module.exports = { createHandlers, totpAt };
