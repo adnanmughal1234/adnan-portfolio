@@ -24,7 +24,6 @@ console.log(`
 Copy these into Vercel → Project → Settings → Environment Variables
 (and into .env.local to use them on this computer). Keep them private.
 
-ADMIN_PATH=${adminPath}
 ADMIN_PASSWORD=${password}
 ADMIN_TOTP_SECRET=${totp}
 
@@ -33,5 +32,6 @@ ADMIN_TOTP_SECRET=${totp}
 Or open this link on your phone:
 otpauth://totp/${label}?secret=${totp}&issuer=${label}&period=30&digits=6
 
-Your admin address will be:  https://<your-site>${adminPath}
+Admin address: https://<your-site>/admin-adnan by default. Change it from the
+admin panel (Sections & SEO → Admin address). A hard-to-guess idea: ${adminPath}
 `);

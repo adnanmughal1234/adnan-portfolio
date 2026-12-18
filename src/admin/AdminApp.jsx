@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FiLogOut } from "react-icons/fi";
 import bundled from "../data/portfolio.json";
 import { getTemplate } from "../templates/registry";
 import { api, setGate } from "./api";
@@ -538,7 +539,8 @@ const Editor = ({ mode: initialMode, onLogout }) => {
               title="Log out"
               aria-label="Log out"
             >
-              ⎋
+              <FiLogOut aria-hidden="true" />
+              <span className="adm-hide-sm">Log out</span>
             </button>
           </div>
         </header>

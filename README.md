@@ -45,7 +45,8 @@ npm ci
 
 Website ka saara content ab admin panel se change hota hai. Code chhune ki zaroorat nahi.
 
-- Admin panel ka address khufia hai: website ke address ke aakhir mein apna `ADMIN_PATH` lagayein, maslan `https://adnan-sqa.vercel.app/studio-xxxxxxxxxxxx`. `/admin` ya koi aur ghalat address sirf normal website dikhata hai.
+- Admin panel ka default address `/admin-adnan` hai, maslan `https://adnan-sqa.vercel.app/admin-adnan`. `/admin` ya koi aur ghalat address sirf normal website dikhata hai.
+- Address badalna ho to admin mein **Sections & SEO → Admin address** mein naya address likhein aur password se confirm karein. Live site par naya address 1–2 minute (Vercel deploy) baad chalta hai; tab tak purana chalta rehta hai.
 - Password daalein (jo aap ne Vercel mein `ADMIN_PASSWORD` rakha hai) aur Authenticator app ka 6 digit code
 - Left side se section chunein: Templates, Colors & fonts, Profile, About, Experience, Skills, Projects, Links & resume, Contact, Sections & SEO
 - Right side par **Live preview** hai: har change foran dikhta hai (Desktop / Tablet / Mobile)
@@ -65,7 +66,7 @@ Kisi template ko bina change kiye dekhna ho to website ke address ke sath `?temp
 
 ### Security
 
-- **Khufia URL**: admin ka address `ADMIN_PATH` se aata hai aur server par check hota hai. Ye website ke code mein nahi hota, is liye koi dhoond nahi sakta.
+- **Khufia URL**: admin ka address server par check hota hai aur website ke code mein nahi hota. Panel se badla hua address `api/_lib/admin-path.json` mein sirf hash ki shakal mein save hota hai. Mushkil address (maslan `/my-panel-7k2x`) zyada mehfooz hai.
 - **2FA**: password ke sath Authenticator app (Google Authenticator, Microsoft Authenticator, Authy) ka 6 digit code.
 - **Lockout**: 5 ghalat koshishon ke baad us IP ke liye 15 minute tak login band.
 - **Safe session**: login httpOnly cookie mein rehta hai (JavaScript nahi parh sakti), 4 ghante baad khud khatam. "Log out" se foran khatam.
@@ -74,7 +75,7 @@ Kisi template ko bina change kiye dekhna ho to website ke address ke sath `?temp
 
 ### Admin panel ki pehli dafa setup (sirf ek baar)
 
-**0. Khufia URL, password aur 2FA secret banayein**
+**0. Password aur 2FA secret banayein**
 
 Apne computer par ye chalayein:
 
@@ -82,7 +83,7 @@ Apne computer par ye chalayein:
 npm run admin:secrets
 ```
 
-Ye `ADMIN_PATH`, `ADMIN_PASSWORD` aur `ADMIN_TOTP_SECRET` print karega. `ADMIN_TOTP_SECRET` ko Authenticator app mein "Enter a setup key" se add karein (ya dikhaya gaya `otpauth://` link use karein). Ye values kisi ko na dikhayein aur chat mein paste na karein; sirf Vercel mein rakhein.
+Ye `ADMIN_PASSWORD` aur `ADMIN_TOTP_SECRET` print karega. `ADMIN_TOTP_SECRET` ko Authenticator app mein "Enter a setup key" se add karein (ya dikhaya gaya `otpauth://` link use karein). Ye values kisi ko na dikhayein aur chat mein paste na karein; sirf Vercel mein rakhein.
 
 
 **1. GitHub token banayein**
@@ -101,7 +102,7 @@ Vercel → apna project → Settings → Environment Variables. Ye add karein (P
 
 | Name | Value |
 | --- | --- |
-| `ADMIN_PATH` | Khufia admin address, maslan `/studio-xxxxxxxxxxxx` |
+| `ADMIN_PATH` | Optional. Rakhein to admin address yehi fix ho jata hai aur panel se nahi badalta. Na rakhein to `/admin-adnan` ya panel se rakha gaya address |
 | `ADMIN_PASSWORD` | Admin panel ka mazboot password (12+ characters) |
 | `ADMIN_TOTP_SECRET` | 2FA secret (Authenticator app wala). Khaali chhorein to 2FA band rahega, magar rakhna behtar hai |
 | `GITHUB_TOKEN` | Upar wala GitHub token |
@@ -112,11 +113,11 @@ Save karne ke baad Deployments mein jaa kar latest deployment ko **Redeploy** ka
 
 **3. Check karein**
 
-Apna khufia admin URL kholein, login karein, koi chhota change karein aur Publish dabayein. GitHub par naya commit aayega aur Vercel khud deploy karega.
+`/admin-adnan` (ya apna address) kholein, login karein, koi chhota change karein aur Publish dabayein. GitHub par naya commit aayega aur Vercel khud deploy karega.
 
 ### Local computer par admin panel
 
-`.env.local` mein `ADMIN_PATH=...` aur `ADMIN_PASSWORD=...` (aur chahein to `ADMIN_TOTP_SECRET=...`) likhein aur `npm start` chalayein, phir `http://localhost:3000` ke sath apna `ADMIN_PATH` kholein.
+`.env.local` mein `ADMIN_PASSWORD=...` (aur chahein to `ADMIN_TOTP_SECRET=...`) likhein aur `npm start` chalayein, phir `http://localhost:3000/admin-adnan` kholein.
 
 - Agar `.env.local` mein `GITHUB_TOKEN` **nahi** hai to Publish files seedha computer par save karta hai (`src/data/portfolio.json` aur `public/uploads/`). Phir khud commit aur push karein.
 - Agar `GITHUB_TOKEN` hai to local se bhi seedha GitHub par commit hota hai.

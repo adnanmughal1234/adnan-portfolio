@@ -1,7 +1,19 @@
-import React from "react";
+import React, { useEffect, useId, useState } from "react";
+import { api } from "../api";
 import { SOCIAL_ICONS } from "../../components/ui/Icon";
 import Icon from "../../components/ui/Icon";
-import { Card, Grid, ImageInput, ListEditor, TagsInput, Text, Toggle, useAdmin, useField } from "../fields";
+import {
+  Card,
+  Field,
+  Grid,
+  ImageInput,
+  ListEditor,
+  TagsInput,
+  Text,
+  Toggle,
+  useAdmin,
+  useField,
+} from "../fields";
 import { uid } from "../utils";
 
 const YEARS_HINT = "Tip: write {years} anywhere and it becomes your years of experience automatically.";
@@ -373,6 +385,7 @@ export const SettingsPanel = () => {
       <Card title="Backup" description="Download all your data as a file, or load a backup.">
         <BackupTools />
       </Card>
+      <AdminPathCard />
     </>
   );
 };
@@ -412,5 +425,136 @@ const BackupTools = () => {
         />
       </label>
     </div>
+  );
+};
+
+/** Change the secret admin address (saved on the server, not with the portfolio data). */
+const AdminPathCard = () => {
+  const { notify } = useAdmin();
+  const ids = { path: useId(), pw: useId(), code: useId() };
+  const [info, setInfo] = useState(null);
+  const [newPath, setNewPath] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+  const current = window.location.pathname;
+
+  useEffect(() => {
+    api
+      .adminPathInfo()
+      .then(setInfo)
+      .catch(() => setInfo({ source: "unknown" }));
+  }, []);
+
+  const slug = newPath
+    .trim()
+    .toLowerCase()
+    .replace(/^\/+/, "")
+    .replace(/[^a-z0-9-]/g, "-");
+  const valid = /^[a-z0-9][a-z0-9-]{5,63}$/.test(slug);
+  const fixed = info?.source === "env";
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!valid || !password || busy) return;
+    setBusy(true);
+    try {
+      const res = await api.changeAdminPath(`/${slug}`, password, code);
+      setPassword("");
+      setCode("");
+      setDone(res);
+      if (res.mode === "local") {
+        notify("Admin address changed. Opening the new address…", "success");
+        setTimeout(() => window.location.assign(res.path), 1500);
+      } else {
+        notify("Admin address saved. It goes live in 1–2 minutes.", "success");
+      }
+    } catch (err) {
+      notify(err.message, "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card
+      title="🔒 Admin address"
+      description="The secret address where this admin panel opens. Any other address shows the normal website."
+    >
+      <p className="adm-hint">
+        Current address: <b>{window.location.origin + current}</b>
+      </p>
+      {fixed ? (
+        <p className="adm-hint">
+          This address is fixed by <code>ADMIN_PATH</code> in Vercel. Remove that variable to change it here.
+        </p>
+      ) : done ? (
+        <div className="adm-hint">
+          <p>
+            New address: <b>{window.location.origin + done.path}</b> (bookmark it).
+          </p>
+          {done.mode === "github" && (
+            <p>
+              It starts working after Vercel finishes deploying (1–2 minutes). Until then the old address
+              keeps working. After that you will need to log in again at the new address.
+            </p>
+          )}
+        </div>
+      ) : (
+        <form onSubmit={submit}>
+          <Field
+            id={ids.path}
+            label="New address"
+            hint="6–64 characters: small letters, numbers and dashes. Harder to guess = safer."
+          >
+            <div className="flex items-center gap-1">
+              <span className="adm-hint whitespace-nowrap">{window.location.origin}/</span>
+              <input
+                id={ids.path}
+                className="adm-input"
+                value={newPath}
+                placeholder="my-panel-7k2x"
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(e) => setNewPath(e.target.value)}
+              />
+            </div>
+          </Field>
+          <Grid>
+            <Field id={ids.pw} label="Your password (to confirm)">
+              <input
+                id={ids.pw}
+                type="password"
+                className="adm-input"
+                value={password}
+                autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Field>
+            {info?.totp && (
+              <Field id={ids.code} label="Authenticator code">
+                <input
+                  id={ids.code}
+                  className="adm-input"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={code}
+                  autoComplete="one-time-code"
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                />
+              </Field>
+            )}
+          </Grid>
+          <button
+            type="submit"
+            className="adm-btn adm-btn-primary"
+            disabled={!valid || !password || (info?.totp && code.length !== 6) || busy}
+          >
+            {busy ? "Saving…" : "Change address"}
+          </button>
+        </form>
+      )}
+    </Card>
   );
 };

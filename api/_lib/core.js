@@ -4,7 +4,9 @@
  *
  * Environment variables (Vercel → Project → Settings → Environment Variables,
  * or .env.local for local development). Generate good values with: npm run admin:secrets
- *   ADMIN_PATH         secret address of the admin panel, e.g. /studio-k3j9x2q7 (required)
+ *   ADMIN_PATH         optional: fixes the admin address (then it can't be changed from the panel).
+ *                      Without it the address is the one saved from the panel (api/_lib/admin-path.json,
+ *                      stored only as a hash), or /admin-adnan by default.
  *   ADMIN_PASSWORD     admin password, at least 12 characters (required)
  *   ADMIN_TOTP_SECRET  2-step login code secret for Google Authenticator etc. (strongly recommended)
  *   GITHUB_TOKEN       fine-grained token: this repo only, Contents read/write, Commit statuses read
@@ -17,6 +19,10 @@ const fs = require("fs");
 const path = require("path");
 
 const DATA_PATH = "src/data/portfolio.json";
+const ADMIN_PATH_FILE = "api/_lib/admin-path.json";
+const DEFAULT_ADMIN_PATH = "/admin-adnan";
+// Addresses the site itself uses; the admin can't take them over.
+const RESERVED = /^\/(api|images|uploads|static|resume|preview|index|favicon|manifest|robots)(\b|$)/i;
 const UPLOAD_RE = /^public\/uploads\/[a-z0-9][a-z0-9._-]{0,80}\.(webp|png|jpe?g|gif|pdf)$/i;
 const SESSION_HOURS = 4;
 const MAX_FILES = 10;
@@ -99,11 +105,49 @@ function sessionCookie(req, value, maxAgeSeconds) {
 
 const normalizePath = (p) => `/${String(p || "").replace(/^\/+|\/+$/g, "")}`;
 
-/** True when `p` is the secret admin address set in ADMIN_PATH. */
+const hashPath = (p) =>
+  crypto
+    .createHash("sha256")
+    .update(`portfolio-admin-path|${normalizePath(p).toLowerCase()}`)
+    .digest("hex");
+
+/** Hash saved from the admin panel (the address itself is never stored). */
+function savedPathHash() {
+  try {
+    const { hash } = JSON.parse(fs.readFileSync(path.join(__dirname, "admin-path.json"), "utf8"));
+    return /^[0-9a-f]{64}$/.test(hash || "") ? hash : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Where the admin address comes from: Vercel env var, the panel, or the default. */
+const pathSource = () => (env("ADMIN_PATH") ? "env" : savedPathHash() ? "panel" : "default");
+
+const currentPathHash = () => {
+  const fixed = env("ADMIN_PATH");
+  if (fixed) return hashPath(fixed);
+  return savedPathHash() || hashPath(DEFAULT_ADMIN_PATH);
+};
+
+/** True when `p` is the admin address. */
 function isAdminPath(p) {
-  const secret = env("ADMIN_PATH");
-  if (!secret || normalizePath(secret) === "/") return false;
-  return safeEqual(normalizePath(p).toLowerCase(), normalizePath(secret).toLowerCase());
+  if (typeof p !== "string" || normalizePath(p) === "/") return false;
+  return safeEqual(hashPath(p), currentPathHash());
+}
+
+function validateNewPath(p) {
+  const clean = normalizePath(p).toLowerCase();
+  if (!/^\/[a-z0-9][a-z0-9-]{5,63}$/.test(clean)) {
+    throw Object.assign(
+      new Error("Use 6–64 characters: small letters, numbers and dashes only (e.g. /my-panel-7k2x)."),
+      { status: 400 },
+    );
+  }
+  if (RESERVED.test(clean)) {
+    throw Object.assign(new Error("This address is used by the website. Pick another one."), { status: 400 });
+  }
+  return clean;
 }
 
 /** Every admin API call must carry the secret address (also blocks cross-site requests). */
@@ -170,7 +214,7 @@ const signingKey = () =>
   crypto
     .createHash("sha256")
     .update(
-      `portfolio-admin|${env("ADMIN_PASSWORD")}|${env("ADMIN_SECRET")}|${env("GITHUB_TOKEN")}|${env("ADMIN_PATH")}|${env("ADMIN_TOTP_SECRET")}`,
+      `portfolio-admin|${env("ADMIN_PASSWORD")}|${env("ADMIN_SECRET")}|${env("GITHUB_TOKEN")}|${currentPathHash()}|${env("ADMIN_TOTP_SECRET")}`,
     )
     .digest();
 
@@ -301,7 +345,7 @@ function validateSave(body) {
 /* ---------- Handlers ---------- */
 
 const configError = () => {
-  const missing = ["ADMIN_PATH", "ADMIN_PASSWORD", "GITHUB_TOKEN"].filter((k) => !env(k));
+  const missing = ["ADMIN_PASSWORD", "GITHUB_TOKEN"].filter((k) => !env(k));
   return missing.length ? missing : null;
 };
 
@@ -433,7 +477,57 @@ function createHandlers({ localRoot } = {}) {
     }
   };
 
-  return { gate, login, logout, session, data, save, status };
+  /**
+   * GET: where the admin address comes from.
+   * POST { newPath, password, code }: change it (password and 2FA code asked again).
+   */
+  const adminPath = async (req, res) => {
+    if (!authed(req)) return send(res, 401, { error: "Please log in again." });
+    const source = pathSource();
+    if (req.method === "GET") return send(res, 200, { source, totp: Boolean(env("ADMIN_TOTP_SECRET")) });
+    if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
+    if (source === "env") {
+      return send(res, 409, {
+        error: "The address is fixed by ADMIN_PATH in Vercel. Remove that variable to change it here.",
+      });
+    }
+    const ip = clientIp(req);
+    const wait = lockedFor(ip);
+    if (wait) {
+      return send(res, 429, {
+        error: `Too many wrong attempts. Try again in ${Math.ceil(wait / 60000)} minute(s).`,
+      });
+    }
+    try {
+      const { newPath, password, code } = await readBody(req);
+      const okPassword = typeof password === "string" && safeEqual(password, env("ADMIN_PASSWORD"));
+      if (!okPassword || !totpValid(code)) {
+        recordFail(ip);
+        await sleep(800);
+        return send(res, 401, {
+          error: env("ADMIN_TOTP_SECRET") ? "Wrong password or code." : "Wrong password.",
+          keepSession: true,
+        });
+      }
+      const clean = validateNewPath(newPath);
+      const json = `${JSON.stringify({ hash: hashPath(clean) }, null, 2)}\n`;
+      if (localMode()) {
+        fs.writeFileSync(path.join(localRoot, ADMIN_PATH_FILE), json);
+        return send(res, 200, { mode: "local", path: clean });
+      }
+      const missing = configError();
+      if (missing) return send(res, 500, { error: `Missing on server: ${missing.join(", ")}`, missing });
+      const commit = await commitToGitHub(
+        [{ path: ADMIN_PATH_FILE, base64: Buffer.from(json, "utf8").toString("base64") }],
+        "Change admin panel address\n\nPublished from the admin panel.",
+      );
+      return send(res, 200, { mode: "github", path: clean, ...commit });
+    } catch (err) {
+      return send(res, err.status && err.status < 500 ? err.status : 500, { error: err.message });
+    }
+  };
+
+  return { gate, login, logout, session, data, save, status, adminPath };
 }
 
 module.exports = { createHandlers, totpAt };
