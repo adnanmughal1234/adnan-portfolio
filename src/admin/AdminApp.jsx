@@ -72,7 +72,7 @@ const Login = ({ onLogin, totp }) => {
         <p className="adm-hint">
           {totp
             ? "Password aur authenticator app ka 6-digit code enter karein."
-            : "Apna admin password enter karein."}
+            : "Please enter your admin password"}
         </p>
         <label className="adm-label mt-6" htmlFor="adm-pass">
           Password
