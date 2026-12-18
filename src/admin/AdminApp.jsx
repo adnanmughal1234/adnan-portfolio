@@ -398,6 +398,13 @@ const Editor = ({ mode: initialMode, onLogout }) => {
   }, []);
   const resolveAsset = useCallback((src) => assets[src] || src, [assets]);
 
+  const confirmLogout = async () => {
+    const message = dirty
+      ? "Log out? Your unpublished changes stay saved in this browser and can be restored next time."
+      : "Are you sure you want to log out?";
+    if (await confirm(message, "Log out")) onLogout();
+  };
+
   const discard = async () => {
     if (await confirm("Discard all unsaved changes?", "Discard")) {
       setDraft(saved);
@@ -534,7 +541,7 @@ const Editor = ({ mode: initialMode, onLogout }) => {
             <button
               type="button"
               className="adm-btn adm-btn-ghost"
-              onClick={onLogout}
+              onClick={confirmLogout}
               title="Log out"
               aria-label="Log out"
             >
