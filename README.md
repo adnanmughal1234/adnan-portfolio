@@ -41,12 +41,12 @@ Project mein `package-lock.json` mojood hai. Is ke bajaye `npm ci` bhi use kiya 
 npm ci
 ```
 
-## Admin panel (`/admin`)
+## Admin panel (khufia URL)
 
 Website ka saara content ab admin panel se change hota hai. Code chhune ki zaroorat nahi.
 
-- Website kholein aur address ke aakhir mein `/admin` lagayein, maslan `https://adnan-sqa.vercel.app/admin`
-- Password daalein (jo aap ne Vercel mein `ADMIN_PASSWORD` rakha hai)
+- Admin panel ka address khufia hai: website ke address ke aakhir mein apna `ADMIN_PATH` lagayein, maslan `https://adnan-sqa.vercel.app/studio-xxxxxxxxxxxx`. `/admin` ya koi aur ghalat address sirf normal website dikhata hai.
+- Password daalein (jo aap ne Vercel mein `ADMIN_PASSWORD` rakha hai) aur Authenticator app ka 6 digit code
 - Left side se section chunein: Templates, Colors & fonts, Profile, About, Experience, Skills, Projects, Links & resume, Contact, Sections & SEO
 - Right side par **Live preview** hai: har change foran dikhta hai (Desktop / Tablet / Mobile)
 - **Publish** dabayein: changes GitHub par commit hote hain aur Vercel 1–2 minute mein live website update kar deta hai. Top bar mein "Deploying…" aur phir "✓ Live" dikhega.
@@ -63,7 +63,27 @@ Har template ke colors, fonts aur corners "Colors & fonts" se change ho sakte ha
 
 Kisi template ko bina change kiye dekhna ho to website ke address ke sath `?template=` lagayein, maslan `/?template=bento-dark`.
 
+### Security
+
+- **Khufia URL**: admin ka address `ADMIN_PATH` se aata hai aur server par check hota hai. Ye website ke code mein nahi hota, is liye koi dhoond nahi sakta.
+- **2FA**: password ke sath Authenticator app (Google Authenticator, Microsoft Authenticator, Authy) ka 6 digit code.
+- **Lockout**: 5 ghalat koshishon ke baad us IP ke liye 15 minute tak login band.
+- **Safe session**: login httpOnly cookie mein rehta hai (JavaScript nahi parh sakti), 4 ghante baad khud khatam. "Log out" se foran khatam.
+- **Kamzor password nahi chalega**: `ADMIN_PASSWORD` kam az kam 12 characters ka hona zaroori hai.
+- Security headers (clickjacking, HSTS waghaira) `vercel.json` mein hain aur admin page search engines mein nahi aata.
+
 ### Admin panel ki pehli dafa setup (sirf ek baar)
+
+**0. Khufia URL, password aur 2FA secret banayein**
+
+Apne computer par ye chalayein:
+
+```powershell
+npm run admin:secrets
+```
+
+Ye `ADMIN_PATH`, `ADMIN_PASSWORD` aur `ADMIN_TOTP_SECRET` print karega. `ADMIN_TOTP_SECRET` ko Authenticator app mein "Enter a setup key" se add karein (ya dikhaya gaya `otpauth://` link use karein). Ye values kisi ko na dikhayein aur chat mein paste na karein; sirf Vercel mein rakhein.
+
 
 **1. GitHub token banayein**
 
@@ -81,7 +101,9 @@ Vercel → apna project → Settings → Environment Variables. Ye add karein (P
 
 | Name | Value |
 | --- | --- |
-| `ADMIN_PASSWORD` | Admin panel ka mazboot password |
+| `ADMIN_PATH` | Khufia admin address, maslan `/studio-xxxxxxxxxxxx` |
+| `ADMIN_PASSWORD` | Admin panel ka mazboot password (12+ characters) |
+| `ADMIN_TOTP_SECRET` | 2FA secret (Authenticator app wala). Khaali chhorein to 2FA band rahega, magar rakhna behtar hai |
 | `GITHUB_TOKEN` | Upar wala GitHub token |
 | `GITHUB_REPO` | `adnanmughal1234/adnan-portfolio` (optional, yehi default hai) |
 | `GITHUB_BRANCH` | `main` (optional; wohi branch jahan se Vercel deploy karta hai) |
@@ -90,11 +112,11 @@ Save karne ke baad Deployments mein jaa kar latest deployment ko **Redeploy** ka
 
 **3. Check karein**
 
-`/admin` kholein, login karein, koi chhota change karein aur Publish dabayein. GitHub par naya commit aayega aur Vercel khud deploy karega.
+Apna khufia admin URL kholein, login karein, koi chhota change karein aur Publish dabayein. GitHub par naya commit aayega aur Vercel khud deploy karega.
 
 ### Local computer par admin panel
 
-`.env.local` mein `ADMIN_PASSWORD=...` likhein aur `npm start` chalayein, phir `http://localhost:3000/admin` kholein.
+`.env.local` mein `ADMIN_PATH=...` aur `ADMIN_PASSWORD=...` (aur chahein to `ADMIN_TOTP_SECRET=...`) likhein aur `npm start` chalayein, phir `http://localhost:3000` ke sath apna `ADMIN_PATH` kholein.
 
 - Agar `.env.local` mein `GITHUB_TOKEN` **nahi** hai to Publish files seedha computer par save karta hai (`src/data/portfolio.json` aur `public/uploads/`). Phir khud commit aur push karein.
 - Agar `GITHUB_TOKEN` hai to local se bhi seedha GitHub par commit hota hai.
@@ -107,7 +129,7 @@ Save karne ke baad Deployments mein jaa kar latest deployment ko **Redeploy** ka
 | `public/images/`, `public/uploads/` | Images aur uploads |
 | `src/templates/` | Templates, layouts, theme (colors/fonts) |
 | `src/admin/` | Admin panel |
-| `api/` | Admin ke server functions (login, save, status) jo Vercel par chalte hain |
+| `api/` | Admin ke server functions (gate, login, save, status) jo Vercel par chalte hain |
 | `src/config/contact.js` | Contact form ke fields aur validation |
 | `src/config/animation.js` | Animation, galaxy aur 3D earth ki settings |
 
@@ -116,7 +138,7 @@ Text mein `{years}` likhne se woh khud "Years of experience" ki value se badal j
 ## Project structure
 
 ```text
-api/             admin API (Vercel serverless): login, data, save, status
+api/             admin API (Vercel serverless): gate, login, logout, session, data, save, status
 src/
   data/          portfolio.json + PortfolioContext
   templates/     registry (25 templates), theme, layouts/, shared/

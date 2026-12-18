@@ -2,13 +2,15 @@
  * Shared server code for the admin API (Vercel serverless functions in /api,
  * and the local dev server through src/setupProxy.js).
  *
- * Environment variables (set them in Vercel → Project → Settings → Environment Variables,
- * or in .env.local for local development):
- *   ADMIN_PASSWORD  password for /admin (required)
- *   GITHUB_TOKEN    fine-grained token: this repo only, Contents read/write, Commit statuses read
- *   GITHUB_REPO     owner/name, default adnanmughal1234/adnan-portfolio
- *   GITHUB_BRANCH   branch Vercel deploys from, default main
- *   ADMIN_SECRET    optional extra secret for signing login sessions
+ * Environment variables (Vercel → Project → Settings → Environment Variables,
+ * or .env.local for local development). Generate good values with: npm run admin:secrets
+ *   ADMIN_PATH         secret address of the admin panel, e.g. /studio-k3j9x2q7 (required)
+ *   ADMIN_PASSWORD     admin password, at least 12 characters (required)
+ *   ADMIN_TOTP_SECRET  2-step login code secret for Google Authenticator etc. (strongly recommended)
+ *   GITHUB_TOKEN       fine-grained token: this repo only, Contents read/write, Commit statuses read
+ *   GITHUB_REPO        owner/name, default adnanmughal1234/adnan-portfolio
+ *   GITHUB_BRANCH      branch Vercel deploys from, default main
+ *   ADMIN_SECRET       optional extra secret for signing sessions
  */
 const crypto = require("crypto");
 const fs = require("fs");
@@ -16,8 +18,13 @@ const path = require("path");
 
 const DATA_PATH = "src/data/portfolio.json";
 const UPLOAD_RE = /^public\/uploads\/[a-z0-9][a-z0-9._-]{0,80}\.(webp|png|jpe?g|gif|pdf)$/i;
-const SESSION_HOURS = 12;
+const SESSION_HOURS = 4;
 const MAX_FILES = 10;
+const MAX_DATA_BYTES = 1024 * 1024;
+const MIN_PASSWORD = 12;
+const COOKIE = "adm_session";
+const MAX_FAILS = 5; // per IP, per 15 minutes
+const LOCK_MS = 15 * 60 * 1000;
 
 const env = (name, fallback = "") => (process.env[name] || fallback).trim();
 const repo = () => env("GITHUB_REPO", "adnanmughal1234/adnan-portfolio");
@@ -25,10 +32,13 @@ const branch = () => env("GITHUB_BRANCH", "main");
 
 /* ---------- HTTP helpers ---------- */
 
-function send(res, status, body) {
+function send(res, status, body, headers = {}) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
   res.end(JSON.stringify(body));
 }
 
@@ -36,24 +46,144 @@ async function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") return JSON.parse(req.body || "{}");
   const chunks = [];
-  for await (const chunk of req) chunks.push(chunk);
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 5 * 1024 * 1024) throw Object.assign(new Error("Request too large."), { status: 413 });
+    chunks.push(chunk);
+  }
   const raw = Buffer.concat(chunks).toString("utf8");
   return raw ? JSON.parse(raw) : {};
 }
 
-/* ---------- Auth ---------- */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function safeEqual(a, b) {
+  const ha = crypto.createHash("sha256").update(String(a)).digest();
+  const hb = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(ha, hb);
+}
+
+const clientIp = (req) =>
+  String(req.headers["x-forwarded-for"] || "")
+    .split(",")[0]
+    .trim() ||
+  req.socket?.remoteAddress ||
+  "?";
+
+const isHttps = (req) =>
+  String(req.headers["x-forwarded-proto"] || "").includes("https") || Boolean(req.socket?.encrypted);
+
+function readCookie(req, name) {
+  const match = String(req.headers.cookie || "")
+    .split(";")
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : "";
+}
+
+function sessionCookie(req, value, maxAgeSeconds) {
+  return [
+    `${COOKIE}=${value}`,
+    "Path=/api",
+    "HttpOnly",
+    "SameSite=Strict",
+    `Max-Age=${maxAgeSeconds}`,
+    isHttps(req) ? "Secure" : "",
+  ]
+    .filter(Boolean)
+    .join("; ");
+}
+
+/* ---------- Secret admin address ---------- */
+
+const normalizePath = (p) => `/${String(p || "").replace(/^\/+|\/+$/g, "")}`;
+
+/** True when `p` is the secret admin address set in ADMIN_PATH. */
+function isAdminPath(p) {
+  const secret = env("ADMIN_PATH");
+  if (!secret || normalizePath(secret) === "/") return false;
+  return safeEqual(normalizePath(p).toLowerCase(), normalizePath(secret).toLowerCase());
+}
+
+/** Every admin API call must carry the secret address (also blocks cross-site requests). */
+const gateOk = (req) => isAdminPath(req.headers["x-admin-gate"]);
+
+/* ---------- Brute-force protection (per server instance) ---------- */
+
+const fails = new Map(); // ip -> { count, until }
+
+function lockedFor(ip) {
+  const f = fails.get(ip);
+  if (!f) return 0;
+  if (f.until && f.until > Date.now()) return f.until - Date.now();
+  if (f.until && f.until <= Date.now()) fails.delete(ip);
+  return 0;
+}
+
+function recordFail(ip) {
+  const f = fails.get(ip) || { count: 0, until: 0 };
+  f.count += 1;
+  if (f.count >= MAX_FAILS) {
+    f.until = Date.now() + LOCK_MS;
+    f.count = 0;
+  }
+  fails.set(ip, f);
+  if (fails.size > 5000) fails.clear();
+}
+
+/* ---------- 2-step login codes (TOTP, RFC 6238) ---------- */
+
+function base32Decode(input) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const clean = String(input)
+    .toUpperCase()
+    .replace(/[^A-Z2-7]/g, "");
+  let bits = "";
+  for (const ch of clean) bits += alphabet.indexOf(ch).toString(2).padStart(5, "0");
+  const bytes = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(bytes);
+}
+
+function totpAt(secret, counter) {
+  const buf = Buffer.alloc(8);
+  buf.writeBigUInt64BE(BigInt(counter));
+  const hmac = crypto.createHmac("sha1", base32Decode(secret)).update(buf).digest();
+  const offset = hmac[hmac.length - 1] & 0xf;
+  const code = (hmac.readUInt32BE(offset) & 0x7fffffff) % 1000000;
+  return String(code).padStart(6, "0");
+}
+
+/** Accepts the current code and one step before/after (clock drift). */
+function totpValid(code) {
+  const secret = env("ADMIN_TOTP_SECRET");
+  if (!secret) return true;
+  if (!/^\d{6}$/.test(String(code || ""))) return false;
+  const step = Math.floor(Date.now() / 30000);
+  return [-1, 0, 1].some((d) => safeEqual(totpAt(secret, step + d), code));
+}
+
+/* ---------- Sessions ---------- */
 
 const signingKey = () =>
   crypto
     .createHash("sha256")
-    .update(`portfolio-admin|${env("ADMIN_PASSWORD")}|${env("ADMIN_SECRET")}|${env("GITHUB_TOKEN")}`)
+    .update(
+      `portfolio-admin|${env("ADMIN_PASSWORD")}|${env("ADMIN_SECRET")}|${env("GITHUB_TOKEN")}|${env("ADMIN_PATH")}|${env("ADMIN_TOTP_SECRET")}`,
+    )
     .digest();
 
 const b64url = (buf) =>
   Buffer.from(buf).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 
 function createToken() {
-  const payload = b64url(JSON.stringify({ exp: Date.now() + SESSION_HOURS * 3600 * 1000 }));
+  const payload = b64url(
+    JSON.stringify({
+      exp: Date.now() + SESSION_HOURS * 3600 * 1000,
+      n: crypto.randomBytes(8).toString("hex"),
+    }),
+  );
   const sig = b64url(crypto.createHmac("sha256", signingKey()).update(payload).digest());
   return `${payload}.${sig}`;
 }
@@ -63,9 +193,7 @@ function verifyToken(token) {
   const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
   const expected = b64url(crypto.createHmac("sha256", signingKey()).update(payload).digest());
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  if (!safeEqual(sig, expected)) return false;
   try {
     const { exp } = JSON.parse(
       Buffer.from(payload.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString(),
@@ -76,15 +204,8 @@ function verifyToken(token) {
   }
 }
 
-const bearer = (req) => (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-
-function passwordMatches(input) {
-  const expected = env("ADMIN_PASSWORD");
-  if (!expected || typeof input !== "string") return false;
-  const a = crypto.createHash("sha256").update(input).digest();
-  const b = crypto.createHash("sha256").update(expected).digest();
-  return crypto.timingSafeEqual(a, b);
-}
+/** Logged in = valid session cookie + the secret admin address header. */
+const authed = (req) => gateOk(req) && verifyToken(readCookie(req, COOKIE));
 
 /* ---------- GitHub ---------- */
 
@@ -169,6 +290,9 @@ function validateSave(body) {
     }
   }
   const json = `${JSON.stringify(data, null, 2)}\n`;
+  if (Buffer.byteLength(json) > MAX_DATA_BYTES) {
+    throw Object.assign(new Error("Portfolio data is too large."), { status: 413 });
+  }
   return {
     files: [...files, { path: DATA_PATH, base64: Buffer.from(json, "utf8").toString("base64") }],
   };
@@ -177,9 +301,11 @@ function validateSave(body) {
 /* ---------- Handlers ---------- */
 
 const configError = () => {
-  const missing = ["ADMIN_PASSWORD", "GITHUB_TOKEN"].filter((k) => !env(k));
+  const missing = ["ADMIN_PATH", "ADMIN_PASSWORD", "GITHUB_TOKEN"].filter((k) => !env(k));
   return missing.length ? missing : null;
 };
+
+const NOT_FOUND = { error: "Not found" };
 
 /**
  * @param {{ localRoot?: string }} options  localRoot: when set and GITHUB_TOKEN is missing,
@@ -188,28 +314,69 @@ const configError = () => {
 function createHandlers({ localRoot } = {}) {
   const localMode = () => Boolean(localRoot) && !env("GITHUB_TOKEN");
 
+  /** Is this the secret admin address? Unknown addresses look like any missing page. */
+  const gate = async (req, res) => {
+    if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
+    const { path: p } = await readBody(req);
+    if (!isAdminPath(p)) {
+      await sleep(300);
+      return send(res, 404, NOT_FOUND);
+    }
+    return send(res, 200, { ok: true, totp: Boolean(env("ADMIN_TOTP_SECRET")) });
+  };
+
   const login = async (req, res) => {
     if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
-    if (!env("ADMIN_PASSWORD")) {
+    if (!gateOk(req)) return send(res, 404, NOT_FOUND);
+    const ip = clientIp(req);
+    const wait = lockedFor(ip);
+    if (wait) {
+      return send(res, 429, {
+        error: `Too many wrong attempts. Try again in ${Math.ceil(wait / 60000)} minute(s).`,
+      });
+    }
+    const expected = env("ADMIN_PASSWORD");
+    if (!expected) {
       return send(res, 500, {
         error: "ADMIN_PASSWORD is not set on the server.",
         missing: ["ADMIN_PASSWORD"],
       });
     }
-    const { password } = await readBody(req);
-    if (!passwordMatches(password)) {
-      await new Promise((r) => setTimeout(r, 800)); // slow down guessing
-      return send(res, 401, { error: "Wrong password." });
+    if (expected.length < MIN_PASSWORD) {
+      return send(res, 500, {
+        error: `ADMIN_PASSWORD is too weak. Use at least ${MIN_PASSWORD} characters (letters, numbers and symbols).`,
+        missing: ["ADMIN_PASSWORD"],
+      });
     }
-    return send(res, 200, {
-      token: createToken(),
-      hours: SESSION_HOURS,
-      mode: localMode() ? "local" : "github",
-    });
+    const { password, code } = await readBody(req);
+    const okPassword = typeof password === "string" && safeEqual(password, expected);
+    const okCode = totpValid(code);
+    if (!okPassword || !okCode) {
+      recordFail(ip);
+      await sleep(800 + Math.random() * 400); // slow down guessing
+      return send(res, 401, {
+        error: env("ADMIN_TOTP_SECRET") ? "Wrong password or code." : "Wrong password.",
+      });
+    }
+    fails.delete(ip);
+    return send(
+      res,
+      200,
+      { ok: true, hours: SESSION_HOURS, mode: localMode() ? "local" : "github" },
+      { "Set-Cookie": sessionCookie(req, createToken(), SESSION_HOURS * 3600) },
+    );
+  };
+
+  const logout = async (req, res) =>
+    send(res, 200, { ok: true }, { "Set-Cookie": sessionCookie(req, "", 0) });
+
+  const session = async (req, res) => {
+    if (!gateOk(req)) return send(res, 404, NOT_FOUND);
+    return send(res, 200, { loggedIn: authed(req), mode: localMode() ? "local" : "github" });
   };
 
   const data = async (req, res) => {
-    if (!verifyToken(bearer(req))) return send(res, 401, { error: "Please log in again." });
+    if (!authed(req)) return send(res, 401, { error: "Please log in again." });
     try {
       if (localMode()) {
         const json = JSON.parse(fs.readFileSync(path.join(localRoot, DATA_PATH), "utf8"));
@@ -230,11 +397,13 @@ function createHandlers({ localRoot } = {}) {
 
   const save = async (req, res) => {
     if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
-    if (!verifyToken(bearer(req))) return send(res, 401, { error: "Please log in again." });
+    if (!authed(req)) return send(res, 401, { error: "Please log in again." });
     try {
       const body = await readBody(req);
       const { files } = validateSave(body);
-      const message = String(body.message || "Update portfolio from admin panel").slice(0, 200);
+      const message = String(body.message || "Update portfolio from admin panel")
+        .replace(/[\r\n]+/g, " ")
+        .slice(0, 200);
 
       if (localMode()) {
         for (const file of files) {
@@ -246,7 +415,7 @@ function createHandlers({ localRoot } = {}) {
       }
       const missing = configError();
       if (missing) return send(res, 500, { error: `Missing on server: ${missing.join(", ")}`, missing });
-      const commit = await commitToGitHub(files, message);
+      const commit = await commitToGitHub(files, `${message}\n\nPublished from the admin panel.`);
       return send(res, 200, { mode: "github", ...commit });
     } catch (err) {
       return send(res, err.status && err.status < 500 ? err.status : 500, { error: err.message });
@@ -254,7 +423,7 @@ function createHandlers({ localRoot } = {}) {
   };
 
   const status = async (req, res) => {
-    if (!verifyToken(bearer(req))) return send(res, 401, { error: "Please log in again." });
+    if (!authed(req)) return send(res, 401, { error: "Please log in again." });
     const sha = new URL(req.url, "http://x").searchParams.get("sha") || "";
     if (!/^[0-9a-f]{40}$/i.test(sha)) return send(res, 400, { error: "Bad sha" });
     try {
@@ -264,7 +433,7 @@ function createHandlers({ localRoot } = {}) {
     }
   };
 
-  return { login, data, save, status };
+  return { gate, login, logout, session, data, save, status };
 }
 
-module.exports = { createHandlers };
+module.exports = { createHandlers, totpAt };

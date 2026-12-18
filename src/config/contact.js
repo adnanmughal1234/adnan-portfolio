@@ -1,6 +1,6 @@
 /**
  * Contact form fields and validation (texts like the title / button live in
- * src/data/portfolio.json and are editable from /admin).
+ * src/data/portfolio.json and are editable from the admin panel).
  */
 export const contactSettings = {
   statusTimeoutMs: 5000,

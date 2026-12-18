@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useMemo } from "react";
 
 /**
- * All portfolio content comes from src/data/portfolio.json (edited from /admin).
+ * All portfolio content comes from src/data/portfolio.json (edited from the admin panel).
  * Templates read it through usePortfolio() so the admin can preview unsaved changes.
  */
 const PortfolioContext = createContext(null);

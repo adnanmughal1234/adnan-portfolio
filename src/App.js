@@ -3,7 +3,7 @@ import portfolio from "./data/portfolio.json";
 import { PortfolioProvider } from "./data/PortfolioContext";
 import TemplateRenderer from "./templates/TemplateRenderer";
 
-/** Public site: renders src/data/portfolio.json with the template chosen in /admin. */
+/** Public site: renders src/data/portfolio.json with the template chosen in the admin panel. */
 function App() {
   // Keep the tab title / description in sync with the data.
   useEffect(() => {

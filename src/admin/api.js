@@ -1,11 +1,12 @@
-/** Small client for the admin API (/api/*). */
+/**
+ * Small client for the admin API (/api/*).
+ * The session is an httpOnly cookie (JavaScript can't read it); every call also sends the
+ * secret admin address, which the server checks.
+ */
 
-const TOKEN_KEY = "portfolio-admin-token";
-
-export const session = {
-  get: () => sessionStorage.getItem(TOKEN_KEY),
-  set: (token) => sessionStorage.setItem(TOKEN_KEY, token),
-  clear: () => sessionStorage.removeItem(TOKEN_KEY),
+let gatePath = "";
+export const setGate = (p) => {
+  gatePath = p;
 };
 
 async function request(path, { method = "GET", body } = {}) {
@@ -13,9 +14,10 @@ async function request(path, { method = "GET", body } = {}) {
   try {
     res = await fetch(path, {
       method,
+      credentials: "same-origin",
       headers: {
+        "X-Admin-Gate": gatePath,
         ...(body ? { "Content-Type": "application/json" } : {}),
-        ...(session.get() ? { Authorization: `Bearer ${session.get()}` } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -35,16 +37,19 @@ async function request(path, { method = "GET", body } = {}) {
       );
     }
   }
-  if (!res.ok)
+  if (!res.ok) {
     throw Object.assign(new Error(json.error || `Request failed (${res.status})`), {
       status: res.status,
       missing: json.missing,
     });
+  }
   return json;
 }
 
 export const api = {
-  login: (password) => request("/api/login", { method: "POST", body: { password } }),
+  session: () => request("/api/session"),
+  login: (password, code) => request("/api/login", { method: "POST", body: { password, code } }),
+  logout: () => request("/api/logout", { method: "POST" }),
   load: () => request("/api/data"),
   save: (payload) => request("/api/save", { method: "POST", body: payload }),
   status: (sha) => request(`/api/status?sha=${sha}`),

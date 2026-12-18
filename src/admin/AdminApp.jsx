@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import bundled from "../data/portfolio.json";
 import { getTemplate } from "../templates/registry";
-import { api, session } from "./api";
+import { api, setGate } from "./api";
 import { AdminContext } from "./fields";
 import { deepEqual, setIn } from "./utils";
 import {
@@ -40,8 +40,9 @@ const DEVICES = [
 
 /* ---------------- Login ---------------- */
 
-const Login = ({ onLogin }) => {
+const Login = ({ onLogin, totp }) => {
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -51,8 +52,8 @@ const Login = ({ onLogin }) => {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.login(password);
-      session.set(res.token);
+      const res = await api.login(password, code);
+      setPassword("");
       onLogin(res);
     } catch (err) {
       setError(err);
@@ -66,7 +67,11 @@ const Login = ({ onLogin }) => {
       <form onSubmit={submit} className="adm-login-card">
         <div className="adm-logo">✦</div>
         <h1>Portfolio Admin</h1>
-        <p className="adm-hint">Apna admin password enter karein.</p>
+        <p className="adm-hint">
+          {totp
+            ? "Password aur authenticator app ka 6-digit code enter karein."
+            : "Apna admin password enter karein."}
+        </p>
         <label className="adm-label mt-6" htmlFor="adm-pass">
           Password
         </label>
@@ -85,6 +90,25 @@ const Login = ({ onLogin }) => {
             {show ? "Hide" : "Show"}
           </button>
         </div>
+        {totp && (
+          <>
+            <label className="adm-label mt-4" htmlFor="adm-code">
+              6-digit code (Authenticator app)
+            </label>
+            <input
+              id="adm-code"
+              className="adm-input tracking-[0.4em]"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              placeholder="123456"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              required
+            />
+          </>
+        )}
         {error && (
           <div className="adm-alert adm-alert-error mt-4">
             <p>{error.message}</p>
@@ -99,7 +123,7 @@ const Login = ({ onLogin }) => {
         <button
           type="submit"
           className="adm-btn adm-btn-primary mt-6 w-full justify-center"
-          disabled={busy || !password}
+          disabled={busy || !password || (totp && code.length !== 6)}
         >
           {busy ? "Checking..." : "Log in"}
         </button>
@@ -632,23 +656,30 @@ const Editor = ({ mode: initialMode, onLogout }) => {
   );
 };
 
-export default function AdminApp() {
-  const [auth, setAuth] = useState(() => (session.get() ? { mode: null } : null));
+export default function AdminApp({ gate, totp }) {
+  const [auth, setAuth] = useState(undefined); // undefined = checking, null = logged out
 
   useEffect(() => {
+    setGate(gate);
     document.title = "Admin · Portfolio";
     const robots = document.createElement("meta");
     robots.name = "robots";
     robots.content = "noindex, nofollow";
     document.head.appendChild(robots);
+    // Already logged in? (the session cookie is httpOnly, so ask the server)
+    api
+      .session()
+      .then((res) => setAuth(res.loggedIn ? { mode: res.mode } : null))
+      .catch(() => setAuth(null));
     return () => robots.remove();
-  }, []);
+  }, [gate]);
 
   const logout = useCallback(() => {
-    session.clear();
+    api.logout().catch(() => {});
     setAuth(null);
   }, []);
 
-  if (!auth) return <Login onLogin={(res) => setAuth({ mode: res.mode })} />;
+  if (auth === undefined) return <div className="adm-login" />;
+  if (!auth) return <Login totp={totp} onLogin={(res) => setAuth({ mode: res.mode })} />;
   return <Editor mode={auth.mode} onLogout={logout} />;
 }

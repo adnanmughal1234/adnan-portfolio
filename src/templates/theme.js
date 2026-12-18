@@ -1,6 +1,6 @@
 /**
  * Theme helpers: turn a template's colors / fonts into CSS variables and load Google Fonts.
- * Every template reads only these variables, so any color or font can be changed from /admin.
+ * Every template reads only these variables, so any color or font can be changed from the admin panel.
  */
 
 export const FONT_OPTIONS = [
