@@ -79,8 +79,8 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ### 2026-12-19: "Switch theme" button ka icon badla
 - **Request:** Switch theme button ka icon change karna.
-- **Kiya:** Purana swatch icon hata kar **color palette** (🎨 jaisa) icon lagaya, jo theme badalne ke liye zyada wazeh hai.
-- **File:** `src/templates/TemplateSwitcher.jsx` (`IoColorPaletteOutline` from `react-icons/io5`).
+- **Kiya:** Purana swatch icon hata kar ek saaf, professional **layout (Feather)** line icon lagaya, jo site ke baqi icons se match karta hai. (Pehle palette try kiya, pasand nahi aaya.)
+- **File:** `src/templates/TemplateSwitcher.jsx` (`FiLayout` from `react-icons/fi`).
 
 ### 2026-12-19: Har kaam ka documentation (yeh file)
 - **Request:** Ab tak ke sare kaam ki proper MD documentation, aur aage har task ke baad isi mein entry.

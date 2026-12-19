@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { HiCheck, HiX } from "react-icons/hi";
-import { IoColorPaletteOutline } from "react-icons/io5";
+import { FiLayout } from "react-icons/fi";
 import { getTemplate } from "./registry";
 import { resolveTheme } from "./theme";
 import "./switcher.css";
@@ -95,7 +95,7 @@ export default function TemplateSwitcher({ theme, current, onChange }) {
         title={label}
         onClick={() => setOpen((v) => !v)}
       >
-        <IoColorPaletteOutline aria-hidden="true" />
+        <FiLayout aria-hidden="true" />
         <span className="tsw-fab-label">{label}</span>
       </button>
     </div>
