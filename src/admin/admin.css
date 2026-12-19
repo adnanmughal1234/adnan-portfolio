@@ -58,6 +58,12 @@
   margin-right: auto;
   margin-left: 1rem;
 }
+.adm-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
 .adm-side {
   display: flex;
   flex-direction: column;
@@ -871,6 +877,58 @@ textarea.adm-input {
     padding: 0 0.6rem;
   }
   .adm-top .adm-btn {
-    padding: 0.5rem 0.65rem;
+    padding: 0.5rem 0.6rem;
   }
+  /* Phones: icons only, so Publish and Log out always fit on screen. */
+  .adm-top-actions {
+    gap: 0.3rem;
+  }
+  .adm-top-status {
+    min-width: 0;
+  }
+}
+
+/* ---------- Favourite templates (visitor switcher) ---------- */
+.adm-fav-star {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: #64748b;
+  font-size: 1.15rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgb(16 24 40 / 0.18);
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+.adm-fav-star:hover {
+  transform: scale(1.08);
+  color: #f59e0b;
+}
+.adm-fav-star.is-on {
+  color: #f59e0b;
+}
+.adm-fav-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: #fff7e6;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.adm-fav-chip.is-primary {
+  background: var(--a-primary-soft);
+  color: var(--a-primary);
+  border-color: transparent;
 }

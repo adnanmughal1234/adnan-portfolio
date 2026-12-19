@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { templates, getTemplate } from "../../templates/registry";
 import { COLOR_KEYS, FONT_OPTIONS, fontStack, loadFonts, resolveTheme } from "../../templates/theme";
-import { Card, useAdmin } from "../fields";
+import { Card, Toggle, useAdmin } from "../fields";
 
 /** Small drawn thumbnail of a template, from its default colors and fonts. */
 const Thumb = ({ t, theme }) => {
@@ -151,10 +151,73 @@ const FILTERS = [
   "CV",
 ];
 
-export const TemplatesPanel = () => {
+const MAX_FAVORITES = 5;
+
+/** Settings for the visitor "Designs" button: on/off and up to 5 favourite templates. */
+const SwitcherCard = ({ favorites, toggleFavorite }) => {
   const { draft, update } = useAdmin();
+  const cfg = draft.theme?.switcher || {};
+  const main = getTemplate(draft.theme?.template);
+  return (
+    <Card
+      title="⭐ Visitor design switcher"
+      description="Adds a “Designs” button on your website. Visitors can try your favourite templates; it is only a preview for them and nothing is saved."
+    >
+      <Toggle
+        label="Show the Designs button on the website"
+        checked={Boolean(cfg.enabled)}
+        onChange={(on) =>
+          update(["theme", "switcher"], { ...cfg, enabled: on, favorites: cfg.favorites || [] })
+        }
+      />
+      <div className="mt-4">
+        <p className="adm-label">Primary (always first)</p>
+        <span className="adm-fav-chip is-primary">{main.name} · in use</span>
+      </div>
+      <div className="mt-4">
+        <p className="adm-label">
+          Favourites ({favorites.length}/{MAX_FAVORITES})
+        </p>
+        {favorites.length ? (
+          <div className="flex flex-wrap gap-2">
+            {favorites.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className="adm-fav-chip"
+                onClick={() => toggleFavorite(id)}
+                title="Remove from favourites"
+              >
+                ★ {getTemplate(id).name} <span aria-hidden="true">✕</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="adm-hint">Tap the ☆ star on a template below to add it (up to {MAX_FAVORITES}).</p>
+        )}
+      </div>
+    </Card>
+  );
+};
+
+export const TemplatesPanel = () => {
+  const { draft, update, notify } = useAdmin();
   const [filter, setFilter] = useState("All");
   const active = draft.theme?.template;
+  const cfg = draft.theme?.switcher || {};
+  const favorites = (cfg.favorites || []).filter((id) => templates.some((t) => t.id === id));
+  const toggleFavorite = (id) => {
+    const has = favorites.includes(id);
+    if (!has && favorites.length >= MAX_FAVORITES) {
+      notify(`You can pick up to ${MAX_FAVORITES} favourites. Remove one first.`, "error");
+      return;
+    }
+    update(["theme", "switcher"], {
+      enabled: cfg.enabled ?? true,
+      ...cfg,
+      favorites: has ? favorites.filter((f) => f !== id) : [...favorites, id],
+    });
+  };
   const list = filter === "All" ? templates : templates.filter((t) => t.tags.includes(filter));
 
   // Load every template's heading font once so thumbnails look right.
@@ -162,6 +225,7 @@ export const TemplatesPanel = () => {
 
   return (
     <>
+      <SwitcherCard favorites={favorites} toggleFavorite={toggleFavorite} />
       <Card
         title={`Templates (${templates.length})`}
         description="Pick a design. Your content stays the same; only the look changes. You can change colors and fonts in “Colors & fonts”."
@@ -185,7 +249,21 @@ export const TemplatesPanel = () => {
             const isActive = t.id === active;
             const theme = resolveTheme(t, draft.theme?.custom?.[t.id]);
             return (
-              <li key={t.id} className={`adm-template ${isActive ? "is-active" : ""}`}>
+              <li key={t.id} className={`adm-template relative ${isActive ? "is-active" : ""}`}>
+                <button
+                  type="button"
+                  className={`adm-fav-star ${favorites.includes(t.id) ? "is-on" : ""}`}
+                  onClick={() => toggleFavorite(t.id)}
+                  aria-pressed={favorites.includes(t.id)}
+                  aria-label={
+                    favorites.includes(t.id)
+                      ? `Remove ${t.name} from favourites`
+                      : `Add ${t.name} to favourites`
+                  }
+                  title={favorites.includes(t.id) ? "Favourite (shown to visitors)" : "Add to favourites"}
+                >
+                  {favorites.includes(t.id) ? "★" : "☆"}
+                </button>
                 <button
                   type="button"
                   className="block w-full text-left"

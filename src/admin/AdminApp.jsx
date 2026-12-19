@@ -476,11 +476,17 @@ const Editor = ({ mode: initialMode, onLogout }) => {
           </div>
           <div className="adm-top-status">
             {publishing ? (
-              <span className="adm-pill is-busy">Publishing…</span>
+              <span className="adm-pill is-busy">
+                ⏳ <span className="adm-hide-sm">Publishing…</span>
+              </span>
             ) : dirty ? (
-              <span className="adm-pill is-warn">● Unsaved changes</span>
+              <span className="adm-pill is-warn" title="Unsaved changes">
+                ● <span className="adm-hide-sm">Unsaved changes</span>
+              </span>
             ) : deploy?.state === "pending" ? (
-              <span className="adm-pill is-busy">⏳ Deploying to Vercel…</span>
+              <span className="adm-pill is-busy" title="Deploying to Vercel">
+                ⏳ <span className="adm-hide-sm">Deploying to Vercel…</span>
+              </span>
             ) : deploy?.state === "success" ? (
               <a
                 className="adm-pill is-ok"
@@ -497,10 +503,12 @@ const Editor = ({ mode: initialMode, onLogout }) => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                ✕ Deploy failed
+                ✕ <span className="adm-hide-sm">Deploy failed</span>
               </a>
             ) : (
-              <span className="adm-pill is-ok">✓ All saved</span>
+              <span className="adm-pill is-ok" title="All saved">
+                ✓ <span className="adm-hide-sm">All saved</span>
+              </span>
             )}
             {deploy?.commitUrl && (
               <a
@@ -513,9 +521,16 @@ const Editor = ({ mode: initialMode, onLogout }) => {
               </a>
             )}
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setShowPreview((v) => !v)}>
-              {showPreview ? "Hide preview" : "👁 Preview"}
+          <div className="adm-top-actions">
+            <button
+              type="button"
+              className="adm-btn adm-btn-ghost"
+              onClick={() => setShowPreview((v) => !v)}
+              title={showPreview ? "Hide preview" : "Preview"}
+              aria-label={showPreview ? "Hide preview" : "Preview"}
+            >
+              {showPreview ? "✕" : "👁"}{" "}
+              <span className="adm-hide-sm">{showPreview ? "Hide preview" : "Preview"}</span>
             </button>
             <a
               href="/"
@@ -526,8 +541,14 @@ const Editor = ({ mode: initialMode, onLogout }) => {
               View site ↗
             </a>
             {dirty && (
-              <button type="button" className="adm-btn adm-btn-ghost" onClick={discard}>
-                Discard
+              <button
+                type="button"
+                className="adm-btn adm-btn-ghost"
+                onClick={discard}
+                title="Discard changes"
+                aria-label="Discard changes"
+              >
+                ↺ <span className="adm-hide-sm">Discard</span>
               </button>
             )}
             <button

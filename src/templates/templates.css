@@ -41,6 +41,12 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  /* With tight line-heights the gradient box ends above letters like g/y/p; extend it
+     so the descenders are painted, without changing the layout. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .t-eyebrow {
   font-size: 0.8rem;
@@ -524,5 +530,25 @@
 @media (min-width: 1024px) {
   .t-sticky-label {
     background: transparent;
+  }
+}
+
+/* Education graph (year bars) */
+.t-edu-bar {
+  transform-origin: bottom;
+  animation: t-edu-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--b, 0) * 90ms);
+}
+@keyframes t-edu-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-edu-bar {
+    animation: none;
   }
 }

@@ -145,11 +145,19 @@ export const ExperiencePanel = () => (
       newItem={() => ({ id: uid("edu"), degree: "Degree", school: "", period: "" })}
       addLabel="Add education"
       renderItem={(p) => (
-        <Grid cols={3}>
-          <Text path={[...p, "degree"]} label="Degree" />
-          <Text path={[...p, "school"]} label="School / University" />
-          <Text path={[...p, "period"]} label="Years" placeholder="2020 – 2024" />
-        </Grid>
+        <>
+          <Grid cols={2}>
+            <Text path={[...p, "degree"]} label="Degree" />
+            <Text path={[...p, "school"]} label="School / University" />
+            <Text path={[...p, "period"]} label="Years" placeholder="2020 – 2024" />
+            <Text path={[...p, "grade"]} label="Grade / CGPA (optional)" placeholder="3.4 / 4" />
+          </Grid>
+          <TagsInput
+            path={[...p, "courses"]}
+            label="Key courses (optional)"
+            placeholder="e.g. Software Testing"
+          />
+        </>
       )}
     />
   </>

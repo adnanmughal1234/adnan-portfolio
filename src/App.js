@@ -1,7 +1,8 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import portfolio from "./data/portfolio.json";
 import { PortfolioProvider } from "./data/PortfolioContext";
 import TemplateRenderer from "./templates/TemplateRenderer";
+import TemplateSwitcher from "./templates/TemplateSwitcher";
 import { setFavicon } from "./favicon";
 
 /** Public site: renders src/data/portfolio.json with the template chosen in the admin panel. */
@@ -15,11 +16,19 @@ function App() {
   }, []);
 
   // `?template=<id>` previews another template without changing the saved one.
-  const templateParam = new URLSearchParams(window.location.search).get("template");
+  // Visitors can also try the owner's favourite templates with the "Designs" button (not saved).
+  const [templateId, setTemplateId] = useState(
+    () => new URLSearchParams(window.location.search).get("template") || undefined,
+  );
 
   return (
     <PortfolioProvider data={portfolio}>
-      <TemplateRenderer templateId={templateParam || undefined} />
+      <TemplateRenderer templateId={templateId} />
+      <TemplateSwitcher
+        theme={portfolio.theme}
+        current={templateId || portfolio.theme.template}
+        onChange={setTemplateId}
+      />
     </PortfolioProvider>
   );
 }

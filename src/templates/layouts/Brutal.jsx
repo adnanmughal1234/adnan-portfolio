@@ -13,6 +13,7 @@ import {
   Year,
   scrollToHash,
   useTimeline,
+  EduGraph,
 } from "../shared/blocks";
 
 /** Neo-brutalism: thick outlines, hard shadows, loud colors, rotated stickers and a marquee. */
@@ -217,11 +218,12 @@ const Brutal = () => {
               <Heading color="var(--c-primary)">{experienceSection.title}</Heading>
               <ol className="grid gap-6 md:grid-cols-2">
                 {timeline.map((item, i) => (
-                  <Reveal as="li" key={item.id || i} index={i} className="t-card p-7">
-                    <p className="t-chip font-bold">{item.period}</p>
+                  <Reveal as="li" key={item.id || i} index={i} className="t-card flex flex-col p-7">
+                    <p className="t-chip self-start font-bold">{item.period}</p>
                     <h3 className="mt-4 text-2xl font-black">{item.role}</h3>
                     <p className="font-bold">{item.company}</p>
                     {item.description && <p className="mt-3 font-medium">{item.description}</p>}
+                    {item.kind === "edu" && <EduGraph item={item} />}
                   </Reveal>
                 ))}
               </ol>

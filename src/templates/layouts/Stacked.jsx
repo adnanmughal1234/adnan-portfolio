@@ -14,6 +14,7 @@ import {
   ext,
   scrollToHash,
   useTimeline,
+  EduGraph,
 } from "../shared/blocks";
 
 /**
@@ -149,7 +150,7 @@ const Experience = ({ variant }) => {
         {variant === "cards" ? (
           <div className="grid gap-5 md:grid-cols-2">
             {items.map((item, i) => (
-              <Reveal key={item.id || i} index={i} className="t-card t-card-hover p-7">
+              <Reveal key={item.id || i} index={i} className="t-card t-card-hover flex flex-col p-7">
                 <div className="flex items-start justify-between gap-4">
                   <span className="t-chip">
                     <Icon name={item.kind === "edu" ? "education" : "work"} size={14} /> {item.period}
@@ -165,6 +166,7 @@ const Experience = ({ variant }) => {
                     ))}
                   </ul>
                 )}
+                {item.kind === "edu" && <EduGraph item={item} />}
               </Reveal>
             ))}
           </div>

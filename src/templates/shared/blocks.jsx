@@ -176,8 +176,124 @@ export const useTimeline = () => {
   const { experience = [], education = [] } = usePortfolio().data;
   return [
     ...experience.map((e) => ({ ...e, kind: "job" })),
-    ...education.map((e) => ({ id: e.id, role: e.degree, company: e.school, period: e.period, kind: "edu" })),
+    ...education.map((e) => ({
+      id: e.id,
+      role: e.degree,
+      company: e.school,
+      period: e.period,
+      grade: e.grade,
+      courses: e.courses,
+      kind: "edu",
+    })),
   ];
+};
+
+/** Start / end years from a period like "2020 – 2024" or "2022 – Present". */
+function parseYears(period) {
+  const nums = (String(period || "").match(/\d{4}/g) || []).map(Number);
+  const now = new Date().getFullYear();
+  if (!nums.length) return null;
+  const ongoing = /present|now|current/i.test(period) || nums.length === 1;
+  const start = nums[0];
+  const end = ongoing ? Math.max(start, now) : nums[1];
+  if (end < start || end - start > 12) return null;
+  return { start, end, ongoing: ongoing || end > now };
+}
+
+/** "3.4/4", "3.4 / 4.0", "85%" → 0..1 */
+function parseGrade(grade) {
+  const g = String(grade || "");
+  const pct = g.match(/(\d+(?:\.\d+)?)\s*%/);
+  if (pct) return Math.min(1, Number(pct[1]) / 100);
+  const frac = g.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (frac && Number(frac[2]) > 0) return Math.min(1, Number(frac[1]) / Number(frac[2]));
+  return null;
+}
+
+/**
+ * Small "academic journey" graph for an education card: one bar per year (growing),
+ * plus an optional grade ring and key courses. Fills the empty space under a degree.
+ */
+export const EduGraph = ({ item, className = "" }) => {
+  const years = parseYears(item.period);
+  const grade = parseGrade(item.grade);
+  if (!years && !item.grade && !item.courses?.length) return null;
+  const now = new Date().getFullYear();
+  const list = years ? Array.from({ length: years.end - years.start + 1 }, (_, i) => years.start + i) : [];
+  const total = Math.max(1, list.length);
+  return (
+    <div className={`flex flex-1 flex-col pt-7 ${className}`}>
+      {list.length > 0 && (
+        <>
+          <div className="t-muted flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wider">
+            <span>Academic journey</span>
+            <span>
+              {list.length - 1 || 1} {list.length - 1 === 1 ? "year" : "years"} ·{" "}
+              {years.ongoing ? "In progress" : "Completed"}
+            </span>
+          </div>
+          <div className="mt-4 flex min-h-[7rem] flex-1 items-end gap-2 sm:gap-3" aria-hidden="true">
+            {list.map((year, i) => {
+              const done = year <= now;
+              return (
+                <div key={year} className="flex h-full flex-1 flex-col justify-end">
+                  <div
+                    className="t-edu-bar w-full"
+                    style={{
+                      "--b": i,
+                      height: `${30 + (70 * (i + 1)) / total}%`,
+                      borderRadius: "calc(var(--radius) * 0.5) calc(var(--radius) * 0.5) 4px 4px",
+                      background: done
+                        ? "linear-gradient(180deg, var(--c-accent), var(--c-primary))"
+                        : "transparent",
+                      border: done ? "none" : "2px dashed var(--c-border)",
+                      opacity: done ? 0.35 + (0.65 * (i + 1)) / total : 1,
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+          <div className="t-muted mt-2 flex gap-2 text-xs sm:gap-3">
+            {list.map((year) => (
+              <span key={year} className="flex-1 text-center">
+                {year}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
+      {(item.grade || item.courses?.length > 0) && (
+        <div className="mt-5 flex flex-wrap items-center gap-4">
+          {item.grade && (
+            <div className="flex items-center gap-3">
+              {grade !== null && (
+                <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="var(--c-border)" strokeWidth="5" />
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r="18"
+                    fill="none"
+                    stroke="var(--c-primary)"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={`${grade * 113.1} 113.1`}
+                    transform="rotate(-90 22 22)"
+                  />
+                </svg>
+              )}
+              <div>
+                <p className="t-muted text-xs uppercase tracking-wider">Grade</p>
+                <p className="font-bold">{item.grade}</p>
+              </div>
+            </div>
+          )}
+          <Tags tags={item.courses} />
+        </div>
+      )}
+    </div>
+  );
 };
 
 export const Year = () => <>{new Date().getFullYear()}</>;
