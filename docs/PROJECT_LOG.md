@@ -1,0 +1,146 @@
+# Project Log: Adnan Portfolio
+
+Is file mein portfolio par hone wala **har kaam** likha jata hai: kya badla, kyun badla, kahan badla, aur use kaise istemal karna hai.
+Har naye task ke foran baad isi file mein nayi entry add hoti hai (sab se nayi entry sab se upar, "Kaam ki tareekh-war list" mein).
+
+> Password, token ya koi bhi secret is file mein kabhi nahi likha jata. Repo public hai.
+> Password aur login ka poora step-by-step guide [README.md](../README.md#password-aur-admin-login-step-by-step-guide) mein hai.
+
+---
+
+## 1. Project ka khulasa
+
+| Cheez | Detail |
+| --- | --- |
+| Live site | https://adnan-sqa.vercel.app |
+| GitHub repo | `adnanmughal1234/adnan-portfolio` (public) |
+| Hosting | Vercel (project `madnanportfolio`). `main` branch par push hote hi khud deploy hota hai |
+| Admin panel | `https://adnan-sqa.vercel.app/admin-adnan` (default address, admin se badla ja sakta hai) |
+| Tech | React (Create React App), Tailwind CSS, Vercel serverless functions (`/api`) |
+| Content | `src/data/portfolio.json` (sara text, projects, experience, skills, theme) |
+
+### Ye kaise chalta hai (short)
+
+1. Aap admin panel mein content ya template badalte hain. Pehle sab kuch **draft** mein rehta hai aur saath **live preview** dikhta hai.
+2. **Publish** dabane par admin `/api/save` ko bhejta hai. Wo GitHub par `portfolio.json` (aur upload ki gayi images) ka ek commit bana deta hai.
+3. GitHub commit dekh kar Vercel nayi site build karke 1–2 minute mein live kar deta hai. Admin ke top bar par "Deploying…" aur phir "✓ Live" dikhta hai.
+
+### Vercel environment variables (sirf naam, value kabhi code mein nahi)
+
+| Naam | Kaam |
+| --- | --- |
+| `ADMIN_PASSWORD` | Admin login ka password (recovery bhi isi se hoti hai) |
+| `GITHUB_TOKEN` | Admin ko GitHub par publish karne ki ijazat (fine-grained token, sirf is repo par Contents: read/write) |
+| `ADMIN_SECRET` | (optional) session signing ke liye extra secret |
+| `ADMIN_TOTP_SECRET` | (optional) 2FA authenticator ke liye. Abhi on nahi hai |
+
+Ye values Vercel → Project → Settings → Environment Variables mein set hoti hain. Inhein kabhi chat ya code mein paste nahi karna.
+
+---
+
+## 2. Important files aur folders
+
+| Path | Kya hai |
+| --- | --- |
+| `src/data/portfolio.json` | Sara content + theme settings (template, colors, favourites, switcher) |
+| `src/App.js` | Public website. Template render karta hai + visitor "Switch theme" button |
+| `src/PreviewApp.js` | Admin ke andar wala live preview (`/?preview=1`) |
+| `src/templates/registry.js` | 25 templates ki list (naam, layout, default colors/fonts) |
+| `src/templates/layouts/*.jsx` | 9 layouts: cosmic, stacked, bento, sidebar, terminal, ide, editorial, brutal, resume |
+| `src/templates/shared/` | Sab templates ke common hisse: `TopNav.jsx` (navbar), `blocks.jsx` (sections, education graph) |
+| `src/templates/TemplateSwitcher.jsx` + `switcher.css` | Visitors ke liye theme switch button |
+| `src/templates/templates.css` | Templates ki common CSS (gradient text, animations) |
+| `src/admin/` | Admin panel (React). `AdminApp.jsx` = top bar + layout, `panels/` = har section ka form |
+| `src/admin/panels/Design.jsx` | Templates, favourites, visitor switcher settings, colors & fonts |
+| `src/admin/panels/Content.jsx` | Hero, about, experience, education, projects, skills waghera |
+| `api/*.js` | Vercel serverless functions: `login`, `logout`, `session`, `gate`, `data`, `save`, `status`, `change-password`, `admin-path` |
+| `api/_lib/core.js` | Admin ka backend logic (auth, GitHub commit, lockout) |
+| `api/_lib/admin-auth.json` | Panel se badla gaya password aur admin address (sirf hash, asal value nahi) |
+| `src/setupProxy.js` | Local computer par `/api` ko chalane ke liye |
+| `vercel.json` | Routes, security headers, functions config |
+| `README.md` | Setup, password guide, aam maslon ka hal (Roman Urdu) |
+| `docs/PROJECT_LOG.md` | Yeh file |
+
+---
+
+## 3. Templates (25)
+
+Cosmic 3D, Aurora Glass, Clean Minimal, Midnight Pro, Neon Cyber, Swiss Grid, Soft Clay, Mono Paper, Ocean Gradient,
+Bento Dark, Bento Light, Bento Pastel, Split Slate, Split Paper, Split Sunset, Terminal Green, Retro Amber,
+Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Classic Resume, Modern CV.
+
+- Template admin mein **Templates** se chuna jata hai. Content wohi rehta hai, sirf design badalta hai.
+- Har template ke colors, fonts aur corners **Colors & fonts** se badle ja sakte hain.
+- Kisi bhi template ko bina save kiye dekhna ho to: `https://adnan-sqa.vercel.app/?template=<id>` (jaise `?template=brutal`).
+
+---
+
+## 4. Kaam ki tareekh-war list (sab se naya upar)
+
+### 2026-12-19: Har kaam ka documentation (yeh file)
+- **Request:** Ab tak ke sare kaam ki proper MD documentation, aur aage har task ke baad isi mein entry.
+- **Kiya:** `docs/PROJECT_LOG.md` banayi. Is mein project ka khulasa, files ka naqsha, templates, aur har kaam ki tareekh-war list hai.
+- **Rule:** Har naye task ke foran baad yahan entry add hogi.
+
+### 2026-12-19: "Switch theme" button ka text admin se editable
+- **Request:** Button par "Designs" ki jagah koi aur text.
+- **Kiya:** Default text **"Switch theme"** kar diya. Admin mein **Templates → Visitor design switcher → Button text** field add ki. Khaali chhodne par "Switch theme" dikhta hai.
+- **Files:** `src/templates/TemplateSwitcher.jsx`, `src/admin/panels/Design.jsx`.
+- **Commit:** `de1b525`
+
+### 2026-12-19: Hero text cut, education graph, admin mobile, visitor template switcher
+1. **"Engineer" ke neeche text cut:** gradient headline mein "g" jaise huroof ka neeche wala hissa kat raha tha. `.t-grad-text` ko neeche thori extra jagah di (`templates.css`). Har template par theek.
+2. **University card ki khaali jagah:** education card mein **"Academic journey"** graph add kiya. Har saal ka bar upar barhta hai, "N years · Completed / In progress" likha aata hai, aur graph card ki khaali jagah bhar deta hai. Admin **Experience → Education** mein do optional fields: **Grade / CGPA** (`3.4 / 4` ya `85%`, gol progress ring banta hai) aur **Key courses** (tags). Files: `shared/blocks.jsx` (`EduGraph`), `layouts/Stacked.jsx`, `layouts/Brutal.jsx`, `admin/panels/Content.jsx`.
+3. **Admin mobile par Publish/Log out nahi dikh rahe the:** top bar phone par ab sirf icons dikhata hai (👁 preview, ↺ discard, 🚀 Publish, log out), is liye sab buttons screen par fit hote hain. Files: `admin/AdminApp.jsx`, `admin/admin.css`.
+4. **Visitors ke liye template switcher:** website par neeche right corner mein button. Visitor aap ka main template (Default) aur 5 tak favourites try kar sakta hai. Sirf preview hai, kuch save nahi hota, reload par main template wapas. Admin mein **Templates → Visitor design switcher**: on/off, aur template card par ☆ star = favourite (max 5). Data `portfolio.json` → `theme.switcher` (`enabled`, `favorites`, `label`). Files: `templates/TemplateSwitcher.jsx`, `templates/switcher.css`, `App.js`, `PreviewApp.js`, `admin/panels/Design.jsx`.
+- **Commit:** `5821e7e`
+- **Istemal:** Admin → Templates → switcher on karein → templates par ☆ lagayein → Publish.
+
+### 2026-12-19: Logout par confirmation
+- Admin mein Log out dabane par "Log out?" confirmation box aata hai (Cancel / Log out). File: `admin/AdminApp.jsx`. Commit `a82fa05`.
+
+### 2026-12-19: Navbar se "Adnan." logo hataya aur khaali jagah theek ki
+- Har template ke navbar se left side wala "Adnan." naam hataya, "Home" link add kiya.
+- Phir "Home" ke left par bachi hui khaali jagah hatayi. Ab links aur Resume button beech mein saath saath hain. File: `templates/shared/TopNav.jsx` aur layouts. Commits `48de4d6`, `d476510`.
+
+### 2026-12-18: Vercel par admin ke environment variables
+- `ADMIN_PASSWORD` aur `GITHUB_TOKEN` Vercel par set kiye (aap ne khud script chala kar; values kabhi chat ya code mein nahi aayin). Phir redeploy. Admin se Publish ab seedha GitHub → Vercel jata hai.
+
+### 2026-12-18: README mein password guide
+- README mein Roman Urdu mein step-by-step guide: local/live password set karna, admin se badalna, bhool jane par recovery, 2FA, admin address badalna/reset, lockout. Commit `c0453c6`.
+
+### 2026-12-18: Admin se password badalna
+- Admin → **Sections & SEO** mein old password, new password aur confirm fields. Galat old password par change nahi hota. Naya password hash (scrypt) ki shakal mein `api/_lib/admin-auth.json` mein jata hai. Agar Vercel ka `ADMIN_PASSWORD` badla jaye to panel wala password khud ignore ho jata hai (yahi recovery ka rasta hai). Commit `3e54598`.
+
+### 2026-12-18: Favicon
+- React ka icon hata kar "MA" monogram favicon lagaya. Admin panel ka apna alag icon. Favicon admin se bhi badla ja sakta hai. Commit `4c433d4`.
+
+### 2026-12-18: Eye icons
+- Login aur admin settings mein password aur admin address fields par 👁 show/hide button. Commit `554462b`.
+
+### 2026-12-18: Admin address `/admin-adnan` aur logout icon
+- Default admin address `/admin-adnan`. Admin → **Sections & SEO → Admin address** se badla ja sakta hai. Logout ka naya icon. Commit `c691b92`.
+
+### 2026-12-18: Admin security
+- Admin sirf khufia address par khulta hai, httpOnly session cookie, 5 ghalat koshishon par 15 minute lockout, optional 2FA (authenticator app), security headers. Commit `99acbba`.
+
+### 2026-12-18: Admin panel aur 25 templates
+- Poora admin panel: content edit, images upload, live preview (desktop/tablet/mobile), draft/discard, Publish → GitHub commit → Vercel deploy status.
+- 25 templates (9 layouts), har template ke colors/fonts customize. Commit `f2a7340`.
+
+### 2026-12-18: Performance, refactor aur navbar redesign
+- Code ko config-driven components mein refactor kiya, performance behtar ki, UI polish. Navbar ko glass pill design, icons, active highlight, resume button aur scroll progress diya. Commits `efa92da`, `06d4c72`, `4d76f0b`.
+
+### Is se pehle
+- Portfolio ki shuruat, resume, skills, city aur mobile navbar ke updates (commits `e50b990` se `d86a0a8` tak).
+
+---
+
+## 5. Kaam karne ke qaide (har task par)
+
+1. Har request ke liye **nayi branch** (`feature/...` ya `docs/...`).
+2. Local par test (`npm start`, port 3001), phir `CI=false npm run build`.
+3. Merge/push se **pehle aap se poochha jata hai**.
+4. Merge ke baad live site check ki jati hai.
+5. **Is file mein foran entry** add hoti hai.
+6. Koi secret (password, token) code, README ya is file mein nahi likha jata.
