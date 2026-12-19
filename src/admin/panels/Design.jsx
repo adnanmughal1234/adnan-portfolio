@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { templates, getTemplate } from "../../templates/registry";
 import { COLOR_KEYS, FONT_OPTIONS, fontStack, loadFonts, resolveTheme } from "../../templates/theme";
-import { Card, Toggle, useAdmin } from "../fields";
+import { Card, Text, Toggle, useAdmin } from "../fields";
 
 /** Small drawn thumbnail of a template, from its default colors and fonts. */
 const Thumb = ({ t, theme }) => {
@@ -153,7 +153,7 @@ const FILTERS = [
 
 const MAX_FAVORITES = 5;
 
-/** Settings for the visitor "Designs" button: on/off and up to 5 favourite templates. */
+/** Settings for the visitor "Switch theme" button: on/off and up to 5 favourite templates. */
 const SwitcherCard = ({ favorites, toggleFavorite }) => {
   const { draft, update } = useAdmin();
   const cfg = draft.theme?.switcher || {};
@@ -161,15 +161,23 @@ const SwitcherCard = ({ favorites, toggleFavorite }) => {
   return (
     <Card
       title="⭐ Visitor design switcher"
-      description="Adds a “Designs” button on your website. Visitors can try your favourite templates; it is only a preview for them and nothing is saved."
+      description="Adds a “Switch theme” button on your website. Visitors can try your favourite templates; it is only a preview for them and nothing is saved."
     >
       <Toggle
-        label="Show the Designs button on the website"
+        label="Show the theme button on the website"
         checked={Boolean(cfg.enabled)}
         onChange={(on) =>
           update(["theme", "switcher"], { ...cfg, enabled: on, favorites: cfg.favorites || [] })
         }
       />
+      <div className="mt-4">
+        <Text
+          path={["theme", "switcher", "label"]}
+          label="Button text"
+          placeholder="Switch theme"
+          hint="Shown on the website button. Leave empty to use “Switch theme”."
+        />
+      </div>
       <div className="mt-4">
         <p className="adm-label">Primary (always first)</p>
         <span className="adm-fav-chip is-primary">{main.name} · in use</span>

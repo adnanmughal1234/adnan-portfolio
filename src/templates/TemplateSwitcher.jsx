@@ -17,7 +17,7 @@ export function switcherOptions(theme) {
 }
 
 /**
- * Floating "Try another design" button for visitors. Switching is only for this visit:
+ * Floating "Switch theme" button (text editable in admin) for visitors. Switching is only for this visit:
  * nothing is saved, and a reload shows the owner's main template again.
  */
 export default function TemplateSwitcher({ theme, current, onChange }) {
@@ -39,14 +39,15 @@ export default function TemplateSwitcher({ theme, current, onChange }) {
 
   if (options.length < 2) return null;
   const main = options[0].id;
+  const label = theme.switcher?.label?.trim() || "Switch theme";
 
   return (
     <div className="tsw" ref={ref}>
       {open && (
-        <div className="tsw-panel" role="dialog" aria-label="Try another design">
+        <div className="tsw-panel" role="dialog" aria-label={label}>
           <div className="tsw-head">
             <div>
-              <p className="tsw-title">Try another design</p>
+              <p className="tsw-title">{label}</p>
               <p className="tsw-note">Preview only. Nothing is saved.</p>
             </div>
             <button type="button" className="tsw-close" onClick={() => setOpen(false)} aria-label="Close">
@@ -89,12 +90,12 @@ export default function TemplateSwitcher({ theme, current, onChange }) {
         type="button"
         className="tsw-fab"
         aria-expanded={open}
-        aria-label="Try another design"
-        title="Try another design"
+        aria-label={label}
+        title={label}
         onClick={() => setOpen((v) => !v)}
       >
         <HiOutlineColorSwatch aria-hidden="true" />
-        <span className="tsw-fab-label">Designs</span>
+        <span className="tsw-fab-label">{label}</span>
       </button>
     </div>
   );

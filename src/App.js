@@ -16,7 +16,7 @@ function App() {
   }, []);
 
   // `?template=<id>` previews another template without changing the saved one.
-  // Visitors can also try the owner's favourite templates with the "Designs" button (not saved).
+  // Visitors can also try the owner's favourite templates with the "Switch theme" button (not saved).
   const [templateId, setTemplateId] = useState(
     () => new URLSearchParams(window.location.search).get("template") || undefined,
   );
