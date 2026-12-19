@@ -308,6 +308,16 @@
   },
   "theme": {
     "template": "aurora",
-    "custom": {}
+    "custom": {},
+    "switcher": {
+      "enabled": true,
+      "favorites": [
+        "cosmic",
+        "aurora",
+        "bento-dark",
+        "sidebar-sunset",
+        "clay"
+      ]
+    }
   }
 }
