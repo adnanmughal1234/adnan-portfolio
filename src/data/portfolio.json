@@ -307,7 +307,7 @@
     "contact": true
   },
   "theme": {
-    "template": "midnight",
+    "template": "cosmic",
     "custom": {},
     "switcher": {
       "enabled": true,
