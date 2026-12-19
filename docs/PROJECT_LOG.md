@@ -77,6 +77,11 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
+### 2026-12-19: "Switch theme" button ka icon badla
+- **Request:** Switch theme button ka icon change karna.
+- **Kiya:** Purana swatch icon hata kar **color palette** (🎨 jaisa) icon lagaya, jo theme badalne ke liye zyada wazeh hai.
+- **File:** `src/templates/TemplateSwitcher.jsx` (`IoColorPaletteOutline` from `react-icons/io5`).
+
 ### 2026-12-19: Har kaam ka documentation (yeh file)
 - **Request:** Ab tak ke sare kaam ki proper MD documentation, aur aage har task ke baad isi mein entry.
 - **Kiya:** `docs/PROJECT_LOG.md` banayi. Is mein project ka khulasa, files ka naqsha, templates, aur har kaam ki tareekh-war list hai.
