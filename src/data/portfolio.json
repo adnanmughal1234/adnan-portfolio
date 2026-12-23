@@ -149,6 +149,7 @@
   "skillGroups": [
     {
       "id": "testing-types",
+      "icon": "testing",
       "label": "Testing types",
       "items": [
         "Functional",
@@ -165,6 +166,7 @@
     },
     {
       "id": "automation-tools",
+      "icon": "automation",
       "label": "Automation",
       "items": [
         "Selenium WebDriver",
@@ -173,6 +175,7 @@
     },
     {
       "id": "api-performance",
+      "icon": "api",
       "label": "API & performance",
       "items": [
         "Postman",
@@ -181,6 +184,7 @@
     },
     {
       "id": "qa-docs",
+      "icon": "document",
       "label": "QA documentation",
       "items": [
         "Test Plans",
@@ -192,6 +196,7 @@
     },
     {
       "id": "defect-tools",
+      "icon": "bug",
       "label": "Defect & project tools",
       "items": [
         "Jira",
@@ -202,6 +207,7 @@
     },
     {
       "id": "platforms",
+      "icon": "mobile",
       "label": "Platforms",
       "items": [
         "Web",
@@ -214,6 +220,7 @@
     },
     {
       "id": "methodology",
+      "icon": "cycle",
       "label": "Methodology",
       "items": [
         "Agile / Scrum",

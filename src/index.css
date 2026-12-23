@@ -223,6 +223,23 @@
     transform: none;
   }
 
+  /* "My testing toolkit" cards (components/sections/Skills.jsx) */
+  .tool-card {
+    background: linear-gradient(160deg, rgb(var(--brand-500) / 0.12), rgba(255, 255, 255, 0.03) 55%);
+  }
+  .tool-card.is-main {
+    background: linear-gradient(115deg, rgb(var(--brand-500) / 0.22), rgb(var(--brand2-600) / 0.16));
+  }
+  .tool-icon {
+    @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-brand2-600 text-white;
+    box-shadow: 0 6px 20px -6px rgb(var(--brand-400) / 0.6);
+  }
+  .tool-chip {
+    @apply rounded-lg border border-white/10 bg-navy-950/50 px-3 py-1.5 text-sm font-medium text-slate-200;
+  }
+  .tool-card.is-main .tool-chip {
+    @apply text-white;
+  }
   /* Shown instead of a screenshot (components/ui/ProjectShot.jsx). */
   .project-shot-empty {
     @apply flex h-full w-full items-center justify-center p-4 text-center font-bold text-white;

@@ -35,10 +35,11 @@ import {
   HiOutlineLocationMarker,
   HiOutlineMail,
   HiOutlinePhone,
+  HiOutlineRefresh,
   HiOutlineServer,
   HiOutlineUser,
 } from "react-icons/hi";
-import { BsFillPersonLinesFill } from "react-icons/bs";
+import { BsBug, BsFillPersonLinesFill } from "react-icons/bs";
 
 /** Icon registry: portfolio data refers to icons by these keys. */
 const icons = {
@@ -82,6 +83,8 @@ const icons = {
   performance: HiOutlineLightningBolt,
   testing: HiOutlineClipboardCheck,
   mobile: HiOutlineDeviceMobile,
+  bug: BsBug,
+  cycle: HiOutlineRefresh,
 };
 
 /** Icons offered for social links in the admin panel. */
@@ -105,8 +108,18 @@ export const SOCIAL_ICONS = [
   "phone",
 ];
 
-/** Icons offered for automation cards in the admin panel. */
-export const TOPIC_ICONS = ["automation", "api", "performance", "testing", "mobile", "code", "document"];
+/** Icons offered for automation cards and skill groups in the admin panel. */
+export const TOPIC_ICONS = [
+  "automation",
+  "api",
+  "performance",
+  "testing",
+  "mobile",
+  "code",
+  "document",
+  "bug",
+  "cycle",
+];
 
 const Icon = ({ name, size = 24, ...rest }) => {
   const Component = icons[name];

@@ -215,14 +215,15 @@ export const SkillsPanel = () => (
     <ListEditor
       path={["skillGroups"]}
       title="Skill groups"
-      description="Skills by category, e.g. Testing types: Functional, Regression, Smoke."
+      description="Skills by category, shown as cards. The first group gets the big full-width card."
       itemLabel={(g) => g.label}
-      newItem={() => ({ id: uid("group"), label: "New group", items: [] })}
+      newItem={() => ({ id: uid("group"), icon: "testing", label: "New group", items: [] })}
       addLabel="Add group"
       renderItem={(p) => (
         <>
           <Text path={[...p, "label"]} label="Group name" />
           <TagsInput path={[...p, "items"]} label="Skills in this group" />
+          <IconSelect path={[...p, "icon"]} icons={TOPIC_ICONS} />
         </>
       )}
     />

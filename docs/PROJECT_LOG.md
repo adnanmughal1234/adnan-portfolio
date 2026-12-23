@@ -78,6 +78,14 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
+### 2026-12-23: "My testing toolkit" ka naya design
+- **Request:** Skills ke neeche wala toolkit section bohat simple lag raha tha, us ka UI behtar karna.
+- **Kiya:** Sada headings aur pills ki jagah icon wale cards banaye. Pehla group (Testing types) poori chaurai ka bara card hai, baqi 3-3 ki qataron mein hain. Groups kam ya zyada hon to aakhri cards khud phail kar khali jagah bhar dete hain. Content wohi hai.
+- **Kahan:** Cosmic aur baqi sab card wale templates mein, har template ke apne rangon mein. Terminal aur CV templates mein sada list hi rakhi, kyunke wahan wohi munasib hai.
+- **Files:** `src/components/sections/Skills.jsx`, `src/templates/shared/qa.jsx`, `src/index.css`, `src/templates/templates.css`, `src/components/ui/Icon.jsx`, `src/admin/panels/Content.jsx`, `src/data/portfolio.json` (har group ka `icon`).
+- **Branch:** `feature/toolkit-design`.
+- **Istemal:** Admin → **Skills → Skill groups** mein har group ka icon, naam aur skills badlein. Jo group sab se upar ho wohi bara card banta hai.
+
 ### 2026-12-23: Resume ki maloomat aur Automation section
 - **Request:** Resume ki jo zaroori maloomat portfolio mein nahi thi wo add karna, portfolio ko professional banana, aur automation se related cheezein add karna.
 - **Kiya:**

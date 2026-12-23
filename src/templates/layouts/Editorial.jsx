@@ -210,7 +210,7 @@ const Editorial = () => {
                   </li>
                 ))}
               </Reveal>
-              <SkillGroups className="mt-10" columns="" />
+              <SkillGroups className="mt-10" wide={false} />
             </section>
           )}
         </div>

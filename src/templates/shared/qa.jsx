@@ -77,22 +77,49 @@ export const ProcessSteps = ({ className = "", columns = "sm:grid-cols-2 lg:grid
   );
 };
 
-export const SkillGroups = ({ className = "", columns = "sm:grid-cols-2" }) => {
+/**
+ * Grid spans for the skill group cards: the first card fills a whole row and the last one
+ * stretches over any columns left empty, so the grid has no gaps for any number of groups.
+ */
+export const groupSpan = (index, count, wide = true) => {
+  if (index === 0) return wide ? "sm:col-span-2 lg:col-span-6" : "sm:col-span-2";
+  const last = index === count - 1;
+  const two = last && (count - 1) % 2 === 1 ? "sm:col-span-2" : "";
+  if (!wide) return two;
+  const left = (count - 1) % 3;
+  // Two cards left in the last row share it equally; a single one takes all of it.
+  if (left === 2 && index >= count - 2) return `${two} lg:col-span-3`;
+  if (left === 1 && last) return `${two} lg:col-span-6`;
+  return `${two} lg:col-span-2`;
+};
+
+/** Skill groups as cards. `wide={false}` is for templates with a narrow content column. */
+export const SkillGroups = ({ className = "", wide = true }) => {
   const { title, groups } = useSkillGroups();
   if (!groups.length) return null;
   return (
     <div className={className}>
       {title && <h3 className="mb-6 text-xl font-bold sm:text-2xl">{title}</h3>}
-      <dl className={`grid gap-x-10 gap-y-6 ${columns}`}>
+      <ul className={`grid gap-4 sm:grid-cols-2 ${wide ? "lg:grid-cols-6" : ""}`}>
         {groups.map((group, i) => (
-          <Reveal key={group.id || i} index={i}>
-            <dt className="font-semibold">{group.label}</dt>
-            <dd className="mt-2">
-              <Tags tags={group.items} />
-            </dd>
+          <Reveal
+            as="li"
+            key={group.id || i}
+            index={i}
+            className={`t-tool-card ${i === 0 ? "is-main" : ""} ${groupSpan(i, groups.length, wide)}`}
+          >
+            <div className="flex items-center gap-3">
+              {group.icon && (
+                <span className="t-tool-icon">
+                  <Icon name={group.icon} size={20} />
+                </span>
+              )}
+              <h4 className="font-bold leading-tight">{group.label}</h4>
+            </div>
+            <Tags tags={group.items} className="mt-4" />
           </Reveal>
         ))}
-      </dl>
+      </ul>
     </div>
   );
 };

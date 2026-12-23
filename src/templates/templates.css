@@ -552,3 +552,30 @@
     animation: none;
   }
 }
+
+/* ---------- Skill group cards (shared/qa.jsx) ---------- */
+.t-tool-card {
+  padding: 1.25rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgb(var(--c-primary-rgb) / 0.09), rgb(var(--c-primary-rgb) / 0.02) 60%);
+}
+.t-tool-card.is-main {
+  background: linear-gradient(120deg, rgb(var(--c-primary-rgb) / 0.16), rgb(var(--c-accent-rgb) / 0.07));
+}
+.t-tool-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: calc(var(--radius) * 0.6);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+.t-root[data-card="brutal"] .t-tool-card {
+  border: 3px solid var(--c-text);
+}
+.t-root[data-card="brutal"] .t-tool-icon {
+  border: 2px solid var(--c-text);
+}
