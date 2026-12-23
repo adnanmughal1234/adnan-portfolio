@@ -82,7 +82,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 - **Request:** Navbar lambi lag rahi thi, us mein se Automation hide karna.
 - **Kiya:** Automation ka link sab templates ke menu se (computer aur mobile) hat gaya. Automation section page par waise hi hai. Us section par scroll karte waqt menu mein **Skills** highlight rehta hai.
 - **Files:** `src/data/portfolio.json` (`menu.automation: false`), `src/data/PortfolioContext.js`, `src/hooks/useActiveSection.js`, `src/admin/panels/Content.jsx`.
-- **Branch:** `feature/nav-hide-automation`.
+- **Branch:** `feature/nav-hide-automation`, Adnan ki ijazat se `main` mein merge hui.
 - **Istemal:** Admin → **Sections & SEO → Show / hide menu links** se koi bhi link hide ya wapas show karein. Poora section hatana ho to us ke upar wala **Show / hide sections** istemal karein.
 
 ### 2026-12-23: "My testing toolkit" ka naya design
