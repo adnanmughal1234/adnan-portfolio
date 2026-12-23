@@ -83,7 +83,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 - **Kiya:** Sada headings aur pills ki jagah icon wale cards banaye. Pehla group (Testing types) poori chaurai ka bara card hai, baqi 3-3 ki qataron mein hain. Groups kam ya zyada hon to aakhri cards khud phail kar khali jagah bhar dete hain. Content wohi hai.
 - **Kahan:** Cosmic aur baqi sab card wale templates mein, har template ke apne rangon mein. Terminal aur CV templates mein sada list hi rakhi, kyunke wahan wohi munasib hai.
 - **Files:** `src/components/sections/Skills.jsx`, `src/templates/shared/qa.jsx`, `src/index.css`, `src/templates/templates.css`, `src/components/ui/Icon.jsx`, `src/admin/panels/Content.jsx`, `src/data/portfolio.json` (har group ka `icon`).
-- **Branch:** `feature/toolkit-design`.
+- **Branch:** `feature/toolkit-design`, Adnan ki ijazat se `main` mein merge hui.
 - **Istemal:** Admin → **Skills → Skill groups** mein har group ka icon, naam aur skills badlein. Jo group sab se upar ho wohi bara card banta hai.
 
 ### 2026-12-23: Resume ki maloomat aur Automation section
