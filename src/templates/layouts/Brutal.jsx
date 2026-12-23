@@ -23,7 +23,7 @@ import {
 const Heading = ({ children, color = "var(--c-accent)" }) => (
   <Reveal className="mb-10">
     <h2
-      className="inline-block -rotate-1 border-[3px] px-4 py-1 text-4xl font-black uppercase sm:text-6xl"
+      className="inline-block -rotate-1 border-[3px] px-4 py-1 text-[clamp(1.4rem,6.6vw,2.25rem)] font-black uppercase sm:text-6xl"
       style={{ borderColor: "var(--c-text)", background: color, boxShadow: "6px 6px 0 var(--c-text)" }}
     >
       {children}
@@ -58,14 +58,17 @@ const Brutal = () => {
           id="home"
           className="t-container grid items-center gap-12 py-16 lg:grid-cols-[1.5fr_1fr] lg:py-24"
         >
-          <div className="t-rise">
+          <div className="t-rise min-w-0">
             <p
               className="t-card inline-block -rotate-2 px-3 py-1 font-bold"
               style={{ "--i": 0, background: "var(--c-accent)" }}
             >
               {hero.greeting} 👋
             </p>
-            <h1 className="mt-6 text-6xl font-black uppercase leading-[0.9] sm:text-8xl" style={{ "--i": 1 }}>
+            <h1
+              className="mt-6 text-[clamp(1.9rem,10vw,6rem)] font-black uppercase leading-[0.9] lg:text-[clamp(3.5rem,5.4vw,4.35rem)]"
+              style={{ "--i": 1 }}
+            >
               {profile.name}
             </h1>
             <p className="mt-6 text-2xl font-bold sm:text-3xl" style={{ "--i": 2 }}>
@@ -254,7 +257,7 @@ const Brutal = () => {
                 style={{ background: "var(--c-accent)" }}
               >
                 <div>
-                  <h2 className="text-5xl font-black uppercase leading-none sm:text-7xl">
+                  <h2 className="text-[clamp(1.6rem,7.8vw,3rem)] font-black uppercase leading-none sm:text-6xl">
                     {contactSection.title}
                   </h2>
                   {contactSection.subtitle && (

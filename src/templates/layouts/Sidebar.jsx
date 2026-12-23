@@ -48,7 +48,10 @@ const Sidebar = () => {
           className="t-rise pt-16 lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[44%] lg:flex-col lg:justify-between lg:py-20"
         >
           <div>
-            <h1 className="text-4xl font-extrabold sm:text-5xl" style={{ "--i": 0 }}>
+            <h1
+              className="text-[clamp(1.75rem,8.5vw,2.25rem)] font-extrabold sm:text-5xl"
+              style={{ "--i": 0 }}
+            >
               <a href="#home">{profile.name}</a>
             </h1>
             <p className="t-primary mt-3 text-lg font-semibold sm:text-xl" style={{ "--i": 1 }}>
