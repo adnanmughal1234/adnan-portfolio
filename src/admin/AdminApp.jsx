@@ -8,6 +8,7 @@ import { AdminContext, EyeButton } from "./fields";
 import { deepEqual, setIn } from "./utils";
 import {
   AboutPanel,
+  AutomationPanel,
   ContactPanel,
   ExperiencePanel,
   ProfilePanel,
@@ -28,6 +29,7 @@ const PANELS = [
   { id: "about", label: "About", icon: "📝", Component: AboutPanel },
   { id: "experience", label: "Experience", icon: "💼", Component: ExperiencePanel },
   { id: "skills", label: "Skills", icon: "🧠", Component: SkillsPanel },
+  { id: "automation", label: "Automation", icon: "🤖", Component: AutomationPanel },
   { id: "projects", label: "Projects", icon: "🚀", Component: ProjectsPanel },
   { id: "social", label: "Links & resume", icon: "🔗", Component: SocialPanel },
   { id: "contact", label: "Contact", icon: "✉️", Component: ContactPanel },

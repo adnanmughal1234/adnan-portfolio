@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { usePortfolio } from "../../data/PortfolioContext";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import Reveal from "../../components/ui/Reveal";
+import { useAutomation, useSkillGroups } from "../shared/qa";
 import { ContactForm, Rich, Year, ext, scrollToHash, useTimeline } from "../shared/blocks";
 
 /** Hacker-style terminal: every section is a command and its output. */
@@ -52,6 +53,8 @@ const Terminal = ({ template }) => {
   const user = (profile.shortName || "me").toLowerCase().replace(/\s+/g, "");
   const typed = useTyped(`${profile.name} — ${profile.role}`);
   const timeline = useTimeline();
+  const automation = useAutomation();
+  const { groups } = useSkillGroups();
   const scan = template.options?.scanlines;
 
   return (
@@ -177,6 +180,51 @@ const Terminal = ({ template }) => {
                     </li>
                   ))}
                 </ul>
+                {groups.length > 0 && (
+                  <dl className="mt-5 flex flex-col gap-1">
+                    {groups.map((g, i) => (
+                      <div key={g.id || i} className="sm:grid sm:grid-cols-[220px_1fr] sm:gap-4">
+                        <dt style={{ color: "var(--c-accent)" }}>{g.label}:</dt>
+                        <dd className="t-muted">{g.items.join(", ")}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </Cmd>
+            )}
+
+            {show("automation") && (
+              <Cmd id="automation" cmd="./run-automation.sh --verbose" user={user}>
+                <p className="font-bold"># {automation.subtitle}</p>
+                <ul className="mt-3 flex flex-col gap-3">
+                  {automation.items.map((item, i) => (
+                    <li key={item.id || i}>
+                      <p>
+                        <span className="t-primary">▸</span> <span className="font-bold">{item.title}</span>
+                        {item.tags?.length > 0 && (
+                          <span style={{ color: "var(--c-accent)" }}> [{item.tags.join(", ")}]</span>
+                        )}
+                      </p>
+                      <p className="t-muted pl-4">{item.description}</p>
+                    </li>
+                  ))}
+                </ul>
+                {automation.process.length > 0 && (
+                  <>
+                    <p className="mt-5 font-bold"># {automation.processTitle}</p>
+                    <ol className="mt-2">
+                      {automation.process.map((step, i) => (
+                        <li key={step.id || i}>
+                          <span style={{ color: "var(--c-accent)" }}>
+                            [{i + 1}/{automation.process.length}]
+                          </span>{" "}
+                          <span className="t-primary">{step.title}</span>{" "}
+                          <span className="t-muted">{step.text}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </>
+                )}
               </Cmd>
             )}
 

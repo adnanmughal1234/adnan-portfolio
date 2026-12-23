@@ -2,6 +2,8 @@ import React from "react";
 import { usePortfolio } from "../../data/PortfolioContext";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
+import ProjectShot from "../../components/ui/ProjectShot";
+import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
 import TopNav from "../shared/TopNav";
 import {
   Avatar,
@@ -45,6 +47,7 @@ const Brutal = () => {
     experienceSection,
   } = data;
   const timeline = useTimeline();
+  const automation = useAutomation();
 
   return (
     <>
@@ -173,7 +176,7 @@ const Brutal = () => {
                     className="t-card t-card-hover flex flex-col overflow-hidden"
                   >
                     <div className="t-shot border-b-[3px]" style={{ borderColor: "var(--c-text)" }}>
-                      {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                      <ProjectShot project={p} />
                     </div>
                     <div className="flex flex-1 flex-col p-5">
                       <h3 className="text-2xl font-black uppercase">{p.name}</h3>
@@ -208,6 +211,18 @@ const Brutal = () => {
                   </Reveal>
                 ))}
               </ul>
+              <SkillGroups className="t-card mt-10 p-8" />
+            </div>
+          </section>
+        )}
+
+        {show("automation") && (
+          <section id="automation" className="t-section">
+            <div className="t-container">
+              <Heading>{automation.title}</Heading>
+              <p className="mb-8 max-w-3xl text-xl font-bold">{automation.subtitle}</p>
+              <AutomationCards />
+              <ProcessSteps className="t-card mt-8 p-8" />
             </div>
           </section>
         )}

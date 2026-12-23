@@ -13,12 +13,12 @@
   },
   "meta": {
     "title": "Muhammad Adnan | SQA Engineer",
-    "description": "Portfolio of Muhammad Adnan, an SQA Engineer specializing in manual, automation, API and performance testing for web and mobile apps."
+    "description": "Portfolio of Muhammad Adnan, a Software QA Engineer in Lahore: manual testing, Selenium WebDriver (Java) automation, API testing with Postman and load testing with JMeter."
   },
   "hero": {
     "greeting": "Hi, my name is",
-    "headline": "I'm a SQA Engineer.",
-    "intro": "I specialize in ensuring the quality, reliability, and performance of web applications through comprehensive testing and analysis. With {years} years of experience in manual and automated QA, I'm passionate about delivering seamless user experiences by identifying issues early, optimizing testing processes, and collaborating closely with development teams to ensure every release meets the highest standards.",
+    "headline": "I'm a Software QA Engineer.",
+    "intro": "I have {years}+ years of hands-on experience testing web, Android, iOS and tablet applications across automotive, e-commerce, food delivery, healthcare and service-booking domains. I combine structured manual testing with Selenium WebDriver (Java) automation, API testing and performance testing to help teams ship stable, user-friendly releases.",
     "primaryCta": {
       "label": "View Work",
       "href": "#work"
@@ -30,9 +30,9 @@
   },
   "about": {
     "title": "About",
-    "lead": "Hi. I'm Muhammad Adnan, nice to meet you. Please take a look around.",
-    "body": "I'm a SQA Engineer with {years} years of hands-on experience in ensuring the quality, functionality, and reliability of web and mobile applications. I specialize in designing and executing manual and automated test cases, identifying bugs, and collaborating with development teams to deliver flawless user experiences. Skilled in tools like Selenium, Postman, and JIRA, I'm passionate about maintaining high-quality standards, optimizing test processes, and contributing to products that enhance user satisfaction and performance.",
-    "highlight": "{years} years"
+    "lead": "I find the problems before your users do.",
+    "body": "I'm a Software Quality Assurance Engineer with {years}+ years of hands-on experience. I write test plans, test scenarios and test cases, and run functional, regression, integration, smoke, UI/UX, API (Postman) and performance (JMeter) testing. I build Selenium WebDriver (Java) automation for regression suites and track defects end to end in Jira. I work closely with developers, designers and product owners in Agile teams, from requirement review to release sign-off.",
+    "highlight": "{years}+ years"
   },
   "stats": [
     {
@@ -81,7 +81,8 @@
   ],
   "skillsSection": {
     "title": "Skills",
-    "subtitle": "These are the technologies I've worked with:"
+    "subtitle": "Tools and technologies I work with:",
+    "groupsTitle": "My testing toolkit"
   },
   "skills": [
     {
@@ -145,13 +146,251 @@
       "icon": "/images/skills/boot.webp"
     }
   ],
+  "skillGroups": [
+    {
+      "id": "testing-types",
+      "label": "Testing types",
+      "items": [
+        "Functional",
+        "Regression",
+        "Integration",
+        "Smoke",
+        "Sanity",
+        "UI/UX",
+        "Cross-platform",
+        "End-to-End",
+        "API",
+        "Performance"
+      ]
+    },
+    {
+      "id": "automation-tools",
+      "label": "Automation",
+      "items": [
+        "Selenium WebDriver",
+        "Java"
+      ]
+    },
+    {
+      "id": "api-performance",
+      "label": "API & performance",
+      "items": [
+        "Postman",
+        "JMeter"
+      ]
+    },
+    {
+      "id": "qa-docs",
+      "label": "QA documentation",
+      "items": [
+        "Test Plans",
+        "Test Strategies",
+        "Test Scenarios",
+        "Test Cases",
+        "Bug Reports"
+      ]
+    },
+    {
+      "id": "defect-tools",
+      "label": "Defect & project tools",
+      "items": [
+        "Jira",
+        "Confluence",
+        "Trello",
+        "Google Sheets"
+      ]
+    },
+    {
+      "id": "platforms",
+      "label": "Platforms",
+      "items": [
+        "Web",
+        "Desktop",
+        "Android",
+        "iOS",
+        "Tablet",
+        "Admin Panels"
+      ]
+    },
+    {
+      "id": "methodology",
+      "label": "Methodology",
+      "items": [
+        "Agile / Scrum",
+        "SDLC",
+        "STLC",
+        "Bug Life Cycle"
+      ]
+    }
+  ],
+  "automation": {
+    "title": "Automation",
+    "subtitle": "The tools I use to test deeper and cut repetitive manual work:",
+    "items": [
+      {
+        "id": "regression",
+        "icon": "automation",
+        "title": "Regression automation",
+        "description": "I automate repetitive and regression test cases with Selenium WebDriver and Java, which reduces manual re-testing effort.",
+        "tags": [
+          "Selenium WebDriver",
+          "Java"
+        ]
+      },
+      {
+        "id": "api",
+        "icon": "api",
+        "title": "API testing",
+        "description": "I validate REST APIs with Postman, checking status codes, payloads and error handling.",
+        "tags": [
+          "Postman",
+          "REST APIs"
+        ]
+      },
+      {
+        "id": "load",
+        "icon": "performance",
+        "title": "Load testing",
+        "description": "I run load tests with JMeter as part of performance testing.",
+        "tags": [
+          "JMeter",
+          "Performance"
+        ]
+      }
+    ],
+    "processTitle": "How I take a release from requirements to sign-off",
+    "process": [
+      {
+        "id": "review",
+        "title": "Review",
+        "text": "Go through the requirements before testing starts."
+      },
+      {
+        "id": "plan",
+        "title": "Plan",
+        "text": "Write the test plan, scenarios and test cases, covering positive, negative and edge-case flows."
+      },
+      {
+        "id": "test",
+        "title": "Test",
+        "text": "Run functional, integration, smoke, UI/UX and cross-platform testing."
+      },
+      {
+        "id": "automate",
+        "title": "Automate",
+        "text": "Cover repetitive and regression cases with Selenium WebDriver (Java)."
+      },
+      {
+        "id": "report",
+        "title": "Report",
+        "text": "Log defects in Jira with clear steps, evidence and severity."
+      },
+      {
+        "id": "sign-off",
+        "title": "Sign off",
+        "text": "Resolve issues with developers, designers and product managers, then sign off the release."
+      }
+    ]
+  },
   "workSection": {
     "title": "Work",
-    "subtitle": "Check out some of my recent work:",
+    "subtitle": "Real products I've tested, and what I covered:",
     "liveLabel": "Live",
     "codeLabel": "Code"
   },
   "projects": [
+    {
+      "id": "dealrevs",
+      "name": "DealRevs",
+      "description": "Dealer software platform. Tested vehicle data processing, trade-in and auction modules for accuracy, with end-to-end testing to keep workflows consistent across platforms.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS"
+      ],
+      "image": "/images/projects/dealrevs-com.webp",
+      "github": "",
+      "live": "https://dealrevs.com/"
+    },
+    {
+      "id": "vehicle-report",
+      "name": "Vehicle Report",
+      "description": "Car evaluation and analytics. Validated functionality, data accuracy and performance across user apps and the admin panel.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS",
+        "Admin Panel"
+      ],
+      "image": "/images/projects/vehiclereport-me.webp",
+      "github": "",
+      "live": "https://vehiclereport.me/"
+    },
+    {
+      "id": "eat-and-repeat",
+      "name": "Eat & Repeat",
+      "description": "Food ordering and delivery. Tested restaurant search, ordering, delivery and dine-in flows end to end.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS"
+      ],
+      "image": "/images/projects/eatandrepeat-co-uk.webp",
+      "github": "",
+      "live": "https://eatandrepeat.co.uk/"
+    },
+    {
+      "id": "the-beauty-world",
+      "name": "The Beauty World",
+      "description": "E-commerce store. Covered product search, wishlist, cart management and the complete checkout process.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS",
+        "E-commerce"
+      ],
+      "image": "/images/projects/thebeautyworld-co.webp",
+      "github": "",
+      "live": "https://thebeautyworld.co/"
+    },
+    {
+      "id": "beewell",
+      "name": "BeeWell App",
+      "description": "Home services marketplace. Validated booking workflows for electrician, plumber, car wash, mechanic and oil change services.",
+      "tags": [
+        "Web",
+        "Android",
+        "iOS"
+      ],
+      "image": "/images/projects/beewellapp-com.webp",
+      "github": "",
+      "live": "https://beewellapp.com/"
+    },
+    {
+      "id": "fitness-app",
+      "name": "Fitness App",
+      "description": "Gym and workout tracker. Tested daily workout logging, muscle-group exercises, and sets and reps tracking.",
+      "tags": [
+        "Web",
+        "Android"
+      ],
+      "image": "",
+      "github": "",
+      "live": "https://play.google.com/store/apps/details?id=fitness.online.app"
+    },
+    {
+      "id": "imed",
+      "name": "IMED",
+      "description": "Mobile application. Validated employee check-in and check-out flows for accuracy and reliability.",
+      "tags": [
+        "Android",
+        "iOS",
+        "Healthcare"
+      ],
+      "image": "",
+      "github": "",
+      "live": "https://apps.apple.com/us/app/imed-urgent-care/id6737147514"
+    },
     {
       "id": "biostarks",
       "name": "BioStarks Results Portal",
@@ -174,32 +413,6 @@
       "image": "/images/projects/adeeb-survey.webp",
       "github": "",
       "live": "https://survey-project-five.vercel.app/"
-    },
-    {
-      "id": "vehicle-report",
-      "name": "Vehicle Report",
-      "description": "Car evaluation and analytics. Validated functionality, data accuracy and performance across user apps and the admin panel.",
-      "tags": [
-        "Web",
-        "Android",
-        "iOS"
-      ],
-      "image": "/images/projects/vehiclereport-me.webp",
-      "github": "",
-      "live": "https://vehiclereport.me/"
-    },
-    {
-      "id": "beewell",
-      "name": "BeeWell App",
-      "description": "Home services marketplace. Validated booking workflows for electrician, plumber, car wash and mechanic services.",
-      "tags": [
-        "Web",
-        "Android",
-        "iOS"
-      ],
-      "image": "/images/projects/beewellapp-com.webp",
-      "github": "",
-      "live": "https://beewellapp.com/"
     },
     {
       "id": "yoga-with-emilia",
@@ -292,6 +505,7 @@
     "about": "About",
     "experience": "Experience",
     "skills": "Skills",
+    "automation": "Automation",
     "work": "Work",
     "contact": "Contact",
     "resume": "Resume"
@@ -303,6 +517,7 @@
     "about": true,
     "experience": true,
     "skills": true,
+    "automation": true,
     "work": true,
     "contact": true
   },

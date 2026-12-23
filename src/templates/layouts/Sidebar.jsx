@@ -3,6 +3,8 @@ import { usePortfolio } from "../../data/PortfolioContext";
 import useActiveSection from "../../hooks/useActiveSection";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
+import ProjectShot from "../../components/ui/ProjectShot";
+import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
 import {
   ContactForm,
   ProjectLinks,
@@ -35,6 +37,7 @@ const Sidebar = () => {
   const links = navLinks.filter((l) => l.id !== "home");
   const active = useActiveSection(links.map((l) => l.id));
   const timeline = useTimeline();
+  const automation = useAutomation();
 
   return (
     <>
@@ -155,6 +158,15 @@ const Sidebar = () => {
                   </li>
                 ))}
               </Reveal>
+              <SkillGroups className="mt-10" columns="" />
+            </Block>
+          )}
+
+          {show("automation") && (
+            <Block id="automation" title={automation.title}>
+              <p className="t-h mb-6 text-xl font-semibold">{automation.subtitle}</p>
+              <AutomationCards className="!grid-cols-1" cardClassName="p-5" />
+              <ProcessSteps className="mt-10" columns="sm:grid-cols-2" />
             </Block>
           )}
 
@@ -169,7 +181,7 @@ const Sidebar = () => {
                     className="t-card t-card-hover grid gap-5 p-5 sm:grid-cols-[180px_1fr]"
                   >
                     <div className="t-shot rounded-md" style={{ borderRadius: "calc(var(--radius) * 0.6)" }}>
-                      {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                      <ProjectShot project={p} />
                     </div>
                     <div>
                       <h3 className="font-semibold">

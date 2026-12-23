@@ -2,6 +2,8 @@ import React from "react";
 import { usePortfolio } from "../../data/PortfolioContext";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
+import ProjectShot from "../../components/ui/ProjectShot";
+import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
 import { Avatar, ContactForm, Rich, Year, ext, scrollToHash, useTimeline } from "../shared/blocks";
 
 /** Magazine layout: big serif type, rules, numbered stories and a drop cap. */
@@ -21,7 +23,7 @@ const Kicker = ({ n, children }) => (
 );
 
 const Editorial = () => {
-  const { data, fill, asset, show, navLinks } = usePortfolio();
+  const { data, fill, show, navLinks } = usePortfolio();
   const {
     profile,
     hero,
@@ -35,6 +37,7 @@ const Editorial = () => {
     experienceSection,
   } = data;
   const timeline = useTimeline();
+  const automation = useAutomation();
   const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   let n = 0;
   const next = () => String(++n).padStart(2, "0");
@@ -162,7 +165,7 @@ const Editorial = () => {
                     </p>
                   </div>
                   <div className="t-shot" style={{ borderRadius: "var(--radius)" }}>
-                    {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                    <ProjectShot project={p} />
                   </div>
                 </Reveal>
               ))}
@@ -207,9 +210,24 @@ const Editorial = () => {
                   </li>
                 ))}
               </Reveal>
+              <SkillGroups className="mt-10" columns="" />
             </section>
           )}
         </div>
+
+        {show("automation") && (
+          <section id="automation" className="scroll-mt-8 py-12">
+            <Kicker n={next()}>{automation.title}</Kicker>
+            <p
+              className="mb-10 max-w-3xl text-3xl font-semibold leading-tight"
+              style={{ fontFamily: "var(--f-head)" }}
+            >
+              {automation.subtitle}
+            </p>
+            <AutomationCards />
+            <ProcessSteps className="mt-12" />
+          </section>
+        )}
 
         {show("contact") && (
           <section id="contact" className="scroll-mt-8 py-12">

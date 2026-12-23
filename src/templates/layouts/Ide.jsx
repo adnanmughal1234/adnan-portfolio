@@ -3,6 +3,8 @@ import { usePortfolio } from "../../data/PortfolioContext";
 import useActiveSection from "../../hooks/useActiveSection";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
+import ProjectShot from "../../components/ui/ProjectShot";
+import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
 import {
   ContactForm,
   ProjectLinks,
@@ -21,6 +23,7 @@ const FILES = {
   about: "about.md",
   experience: "experience.json",
   skills: "skills.ts",
+  automation: "automation.java",
   work: "projects.tsx",
   contact: "contact.sh",
 };
@@ -54,10 +57,11 @@ const Pane = ({ id, children }) => (
 );
 
 const Ide = () => {
-  const { data, fill, asset, show, navLinks } = usePortfolio();
+  const { data, fill, show, navLinks } = usePortfolio();
   const { profile, hero, about, skills, projects, contactSection, footer, socialLinks } = data;
   const active = useActiveSection(navLinks.map((l) => l.id));
   const timeline = useTimeline();
+  const automation = useAutomation();
   const ind = "  ";
 
   return (
@@ -241,6 +245,19 @@ const Ide = () => {
                   </>,
                 ]}
               />
+              <SkillGroups className="px-6 pb-8 pt-2 sm:px-12" />
+            </Pane>
+          )}
+
+          {show("automation") && (
+            <Pane id="automation">
+              <div className="px-6 py-8 sm:px-12">
+                <p className="mb-6">
+                  <C>{`/* ${automation.subtitle} */`}</C>
+                </p>
+                <AutomationCards cardClassName="p-5" />
+                <ProcessSteps className="mt-10" />
+              </div>
             </Pane>
           )}
 
@@ -254,7 +271,7 @@ const Ide = () => {
                   {projects.map((p) => (
                     <li key={p.id} className="t-card t-card-hover overflow-hidden">
                       <div className="t-shot">
-                        {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                        <ProjectShot project={p} />
                       </div>
                       <div className="p-4">
                         <p className="font-semibold">

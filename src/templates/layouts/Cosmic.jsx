@@ -7,6 +7,7 @@ import Home from "../../components/sections/Home";
 import About from "../../components/sections/About";
 import Experience from "../../components/sections/Experience";
 import Skills from "../../components/sections/Skills";
+import Automation from "../../components/sections/Automation";
 import Work from "../../components/sections/Work";
 import Contact from "../../components/sections/Contact";
 
@@ -22,6 +23,7 @@ const Cosmic = () => {
         {show("about") && <About />}
         {show("experience") && <Experience />}
         {show("skills") && <Skills />}
+        {show("automation") && <Automation />}
         {show("work") && <Work />}
         {show("contact") && <Contact />}
       </main>

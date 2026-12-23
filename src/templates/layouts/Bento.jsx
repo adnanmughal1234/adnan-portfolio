@@ -2,6 +2,8 @@ import React from "react";
 import { usePortfolio } from "../../data/PortfolioContext";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
+import ProjectShot from "../../components/ui/ProjectShot";
+import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
 import TopNav from "../shared/TopNav";
 import { SimpleFooter } from "./Stacked";
 import {
@@ -50,6 +52,7 @@ const Bento = () => {
     contactSection,
   } = data;
   const timeline = useTimeline();
+  const automation = useAutomation();
   const [featured, ...rest] = projects;
 
   return (
@@ -149,7 +152,23 @@ const Bento = () => {
                   </ul>
                 ))}
               </div>
+              <SkillGroups className="mt-10" />
             </Tile>
+          </section>
+        )}
+
+        {show("automation") && (
+          <section id="automation" className="mt-4" style={{ scrollMarginTop: "5rem" }}>
+            <Tile>
+              <TileLabel icon="automation">{automation.title}</TileLabel>
+              <p className="t-h text-2xl font-bold">{automation.subtitle}</p>
+            </Tile>
+            <AutomationCards className="mt-4" />
+            {automation.process.length > 0 && (
+              <Tile className="mt-4">
+                <ProcessSteps />
+              </Tile>
+            )}
           </section>
         )}
 
@@ -159,9 +178,7 @@ const Bento = () => {
               {featured && (
                 <Tile className="!p-0 md:col-span-2 md:row-span-2">
                   <div className="t-shot !aspect-[16/9]">
-                    {featured.image && (
-                      <img src={asset(featured.image)} alt={`${featured.name} screenshot`} loading="lazy" />
-                    )}
+                    <ProjectShot project={featured} />
                   </div>
                   <div className="p-6 sm:p-7">
                     <TileLabel icon="work">{workSection.title} · Featured</TileLabel>
@@ -175,11 +192,11 @@ const Bento = () => {
               {rest.map((p, i) => (
                 <Tile key={p.id} index={i % 3} className="!p-0">
                   <div className="t-shot">
-                    {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                    <ProjectShot project={p} />
                   </div>
                   <div className="p-5">
                     <h3 className="text-lg font-bold">{p.name}</h3>
-                    {p.description && <p className="t-muted mt-1 line-clamp-2 text-sm">{p.description}</p>}
+                    {p.description && <p className="t-muted mt-1 text-sm">{p.description}</p>}
                     <ProjectLinks project={p} className="mt-4" />
                   </div>
                 </Tile>

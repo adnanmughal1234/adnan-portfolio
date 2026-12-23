@@ -7,7 +7,7 @@ import React, { createContext, useContext, useMemo } from "react";
 const PortfolioContext = createContext(null);
 
 /** Section ids in page order. `home` is always shown. */
-export const SECTION_ORDER = ["home", "about", "experience", "skills", "work", "contact"];
+export const SECTION_ORDER = ["home", "about", "experience", "skills", "automation", "work", "contact"];
 
 const identity = (src) => src;
 
@@ -15,7 +15,8 @@ export const PortfolioProvider = ({ data, resolveAsset = identity, preview = fal
   const value = useMemo(() => {
     const years = String(data.profile?.experienceYears ?? "");
     const fill = (text) => (typeof text === "string" ? text.replace(/\{years\}/g, years) : (text ?? ""));
-    const show = (id) => id === "home" || data.sections?.[id] !== false;
+    const show = (id) =>
+      id === "home" || (data.sections?.[id] !== false && (id !== "automation" || Boolean(data.automation)));
     const navLinks = SECTION_ORDER.filter(show).map((id) => ({ id, label: data.nav?.[id] || id }));
     return { data, fill, show, navLinks, asset: resolveAsset, preview };
   }, [data, resolveAsset, preview]);

@@ -19,7 +19,8 @@ export const Highlighted = ({ text, highlight, className = "font-semibold text-b
 };
 
 const About = () => {
-  const { about } = usePortfolio().data;
+  const { data, fill } = usePortfolio();
+  const { about, stats } = data;
   return (
     <Section id="about" containerClassName="flex min-h-screen flex-col justify-center py-24">
       <div className="grid gap-8 md:grid-cols-2 md:gap-12">
@@ -33,6 +34,16 @@ const About = () => {
           <p className="text-base leading-relaxed text-slate-300 sm:text-lg">
             <Highlighted text={about.body} highlight={about.highlight} />
           </p>
+          {stats?.length > 0 && (
+            <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-6">
+              {stats.map((s, i) => (
+                <div key={s.id || i} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-sm text-slate-400">{s.label}</dt>
+                  <dd className="text-3xl font-bold text-brand-300">{fill(s.value)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </Reveal>
       </div>
     </Section>

@@ -124,9 +124,10 @@
     @apply bg-navy-950/90;
   }
   .nav-link {
-    @apply relative z-10 flex items-center gap-2 rounded-full px-4 py-2 text-[0.95rem] font-medium text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-white;
+    @apply relative z-10 flex items-center gap-2 rounded-full px-2.5 py-2 text-sm lg:px-4 lg:text-[0.95rem] font-medium text-slate-400 transition-colors duration-200 hover:bg-white/5 hover:text-white;
   }
   .nav-link-icon {
+    @apply hidden lg:block;
     transition: transform 0.3s var(--ease-out);
   }
   .nav-link:hover .nav-link-icon {
@@ -222,22 +223,12 @@
     transform: none;
   }
 
-  .project-card {
-    @apply relative aspect-video overflow-hidden rounded-xl bg-navy-800 shadow-lg shadow-black/40;
-  }
-  .project-overlay {
-    @apply absolute inset-0 flex flex-col items-center justify-center bg-navy-950/75 p-4 text-center;
-    transition: opacity 0.3s var(--ease-out);
-  }
-  /* Hover devices: reveal details on hover/focus. Touch devices keep them visible. */
-  @media (hover: hover) {
-    .project-overlay {
-      opacity: 0;
-    }
-    .project-card:hover .project-overlay,
-    .project-card:focus-within .project-overlay {
-      opacity: 1;
-    }
+  /* Shown instead of a screenshot (components/ui/ProjectShot.jsx). */
+  .project-shot-empty {
+    @apply flex h-full w-full items-center justify-center p-4 text-center font-bold text-white;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    font-size: clamp(0.7rem, 1.6vw, 1.35rem);
+    line-height: 1.2;
   }
 }
 

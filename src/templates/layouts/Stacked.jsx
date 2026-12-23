@@ -2,6 +2,8 @@ import React from "react";
 import { usePortfolio } from "../../data/PortfolioContext";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
+import ProjectShot from "../../components/ui/ProjectShot";
+import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
 import TopNav from "../shared/TopNav";
 import {
   Avatar,
@@ -249,14 +251,27 @@ const Skills = ({ variant }) => {
             ))}
           </ul>
         )}
+        <SkillGroups className="mt-14" />
+      </div>
+    </section>
+  );
+};
+
+const Automation = () => {
+  const { title, subtitle } = useAutomation();
+  return (
+    <section id="automation" className="t-section">
+      <div className="t-container">
+        <SectionTitle eyebrow={title} title={subtitle} />
+        <AutomationCards />
+        <ProcessSteps className="mt-14" />
       </div>
     </section>
   );
 };
 
 const Work = ({ variant }) => {
-  const { data, asset } = usePortfolio();
-  const { projects, workSection } = data;
+  const { projects, workSection } = usePortfolio().data;
   return (
     <section id="work" className="t-section">
       <div className="t-container">
@@ -270,7 +285,7 @@ const Work = ({ variant }) => {
                   {...ext}
                   className={`t-card t-shot block ${i % 2 ? "md:order-2" : ""}`}
                 >
-                  {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                  <ProjectShot project={p} />
                 </a>
                 <div>
                   <p className="t-eyebrow">{String(i + 1).padStart(2, "0")}</p>
@@ -292,7 +307,7 @@ const Work = ({ variant }) => {
                 className="t-card t-card-hover flex flex-col overflow-hidden"
               >
                 <div className="t-shot">
-                  {p.image && <img src={asset(p.image)} alt={`${p.name} screenshot`} loading="lazy" />}
+                  <ProjectShot project={p} />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-xl font-bold">{p.name}</h3>
@@ -364,6 +379,7 @@ const Stacked = ({ template }) => {
         {show("about") && <About />}
         {show("experience") && <Experience variant={o.experience || "timeline"} />}
         {show("skills") && <Skills variant={o.skills || "grid"} />}
+        {show("automation") && <Automation />}
         {show("work") && <Work variant={o.work || "grid"} />}
         {show("contact") && <Contact />}
       </main>

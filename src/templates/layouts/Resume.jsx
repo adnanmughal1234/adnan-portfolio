@@ -1,6 +1,7 @@
 import React from "react";
 import { usePortfolio } from "../../data/PortfolioContext";
 import Icon from "../../components/ui/Icon";
+import { useAutomation, useSkillGroups } from "../shared/qa";
 import { Avatar, ContactForm, Rich, Year, ext, useTimeline } from "../shared/blocks";
 
 /**
@@ -33,6 +34,8 @@ const Resume = ({ template }) => {
     experienceSection,
   } = data;
   const timeline = useTimeline();
+  const automation = useAutomation();
+  const { groups } = useSkillGroups();
   const twoCol = template.options?.columns === 2;
 
   const contactList = (
@@ -75,6 +78,16 @@ const Resume = ({ template }) => {
           </li>
         ))}
       </ul>
+      {groups.length > 0 && (
+        <dl className="mt-4 flex flex-col gap-1.5 text-sm">
+          {groups.map((g, i) => (
+            <div key={g.id || i} className="sm:grid sm:grid-cols-[180px_1fr] sm:gap-4">
+              <dt className="font-bold">{g.label}</dt>
+              <dd>{g.items.join(", ")}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </section>
   );
 
@@ -113,6 +126,30 @@ const Resume = ({ template }) => {
               </li>
             ))}
           </ol>
+        </section>
+      )}
+      {show("automation") && (
+        <section id="automation" className="mb-8">
+          <H>{automation.title}</H>
+          <ul className="flex flex-col gap-2 text-sm leading-relaxed">
+            {automation.items.map((item, i) => (
+              <li key={item.id || i}>
+                <span className="font-bold">{item.title}:</span> {item.description}
+              </li>
+            ))}
+          </ul>
+          {automation.process.length > 0 && (
+            <>
+              <h3 className="mt-4 text-sm font-bold">{automation.processTitle}</h3>
+              <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-sm">
+                {automation.process.map((step, i) => (
+                  <li key={step.id || i}>
+                    <span className="font-semibold">{step.title}:</span> {step.text}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
         </section>
       )}
       {show("work") && (
@@ -203,6 +240,16 @@ const Resume = ({ template }) => {
                       </li>
                     ))}
                   </ul>
+                  {groups.length > 0 && (
+                    <dl className="mt-6 flex flex-col gap-3 text-xs leading-relaxed">
+                      {groups.map((g, i) => (
+                        <div key={g.id || i}>
+                          <dt className="font-bold">{g.label}</dt>
+                          <dd className="opacity-90">{g.items.join(", ")}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
               )}
             </aside>

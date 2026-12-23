@@ -22,15 +22,20 @@ import {
   HiOutlineBadgeCheck,
   HiOutlineBriefcase,
   HiOutlineChatAlt2,
+  HiOutlineClipboardCheck,
   HiOutlineCode,
+  HiOutlineCog,
+  HiOutlineDeviceMobile,
   HiOutlineDocumentText,
   HiOutlineDownload,
   HiOutlineExternalLink,
   HiOutlineGlobeAlt,
   HiOutlineHome,
+  HiOutlineLightningBolt,
   HiOutlineLocationMarker,
   HiOutlineMail,
   HiOutlinePhone,
+  HiOutlineServer,
   HiOutlineUser,
 } from "react-icons/hi";
 import { BsFillPersonLinesFill } from "react-icons/bs";
@@ -72,6 +77,11 @@ const icons = {
   download: HiOutlineDownload,
   external: HiOutlineExternalLink,
   location: HiOutlineLocationMarker,
+  automation: HiOutlineCog,
+  api: HiOutlineServer,
+  performance: HiOutlineLightningBolt,
+  testing: HiOutlineClipboardCheck,
+  mobile: HiOutlineDeviceMobile,
 };
 
 /** Icons offered for social links in the admin panel. */
@@ -94,6 +104,9 @@ export const SOCIAL_ICONS = [
   "whatsapp",
   "phone",
 ];
+
+/** Icons offered for automation cards in the admin panel. */
+export const TOPIC_ICONS = ["automation", "api", "performance", "testing", "mobile", "code", "document"];
 
 const Icon = ({ name, size = 24, ...rest }) => {
   const Component = icons[name];

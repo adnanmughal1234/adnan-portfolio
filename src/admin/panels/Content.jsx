@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from "react";
 import { api } from "../api";
-import { SOCIAL_ICONS } from "../../components/ui/Icon";
+import { SOCIAL_ICONS, TOPIC_ICONS } from "../../components/ui/Icon";
 import Icon from "../../components/ui/Icon";
 import {
   Card,
@@ -209,6 +209,73 @@ export const SkillsPanel = () => (
         </Grid>
       )}
     />
+    <Card title="Skill groups title">
+      <Text path={["skillsSection", "groupsTitle"]} label="Heading above the groups" />
+    </Card>
+    <ListEditor
+      path={["skillGroups"]}
+      title="Skill groups"
+      description="Skills by category, e.g. Testing types: Functional, Regression, Smoke."
+      itemLabel={(g) => g.label}
+      newItem={() => ({ id: uid("group"), label: "New group", items: [] })}
+      addLabel="Add group"
+      renderItem={(p) => (
+        <>
+          <Text path={[...p, "label"]} label="Group name" />
+          <TagsInput path={[...p, "items"]} label="Skills in this group" />
+        </>
+      )}
+    />
+  </>
+);
+
+export const AutomationPanel = () => (
+  <>
+    <Card title="Section text">
+      <Grid>
+        <Text path={["automation", "title"]} label="Title" />
+        <Text path={["automation", "subtitle"]} label="Subtitle" />
+      </Grid>
+    </Card>
+    <ListEditor
+      path={["automation", "items"]}
+      title="Automation cards"
+      description="What you automate or test with tools."
+      itemLabel={(a) => a.title}
+      newItem={() => ({
+        id: uid("automation"),
+        icon: "automation",
+        title: "New card",
+        description: "",
+        tags: [],
+      })}
+      addLabel="Add card"
+      renderItem={(p) => (
+        <>
+          <Text path={[...p, "title"]} label="Title" />
+          <Text path={[...p, "description"]} label="Description" multiline rows={3} />
+          <TagsInput path={[...p, "tags"]} label="Tools" hint="e.g. Selenium WebDriver, Java" />
+          <IconSelect path={[...p, "icon"]} icons={TOPIC_ICONS} />
+        </>
+      )}
+    />
+    <Card title="Process title">
+      <Text path={["automation", "processTitle"]} label="Heading above the steps" />
+    </Card>
+    <ListEditor
+      path={["automation", "process"]}
+      title="Process steps"
+      description="How you test a release, step by step."
+      itemLabel={(s) => s.title}
+      newItem={() => ({ id: uid("step"), title: "New step", text: "" })}
+      addLabel="Add step"
+      renderItem={(p) => (
+        <>
+          <Text path={[...p, "title"]} label="Step" />
+          <Text path={[...p, "text"]} label="Details" multiline rows={2} />
+        </>
+      )}
+    />
   </>
 );
 
@@ -290,7 +357,7 @@ export const SocialPanel = () => (
         <>
           <Grid>
             <Text path={[...p, "label"]} label="Label" />
-            <SocialIconSelect path={[...p, "icon"]} />
+            <IconSelect path={[...p, "icon"]} />
           </Grid>
           <Text path={[...p, "href"]} label="Link" hint="For email use: mailto:you@example.com" />
           <ColorField path={[...p, "color"]} label="Glow color (Cosmic template)" />
@@ -300,13 +367,13 @@ export const SocialPanel = () => (
   </>
 );
 
-const SocialIconSelect = ({ path }) => {
+const IconSelect = ({ path, icons = SOCIAL_ICONS }) => {
   const [value, setValue] = useField(path);
   return (
     <div className="adm-field">
       <span className="adm-label">Icon</span>
       <div className="adm-icon-grid">
-        {SOCIAL_ICONS.map((name) => (
+        {icons.map((name) => (
           <button
             key={name}
             type="button"
@@ -364,6 +431,7 @@ const SECTION_LABELS = [
   { id: "about", label: "About" },
   { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
+  { id: "automation", label: "Automation" },
   { id: "work", label: "Work / Projects" },
   { id: "contact", label: "Contact" },
 ];
@@ -384,7 +452,7 @@ export const SettingsPanel = () => {
       </Card>
       <Card title="Menu labels">
         <Grid cols={3}>
-          {["home", "about", "experience", "skills", "work", "contact"].map((id) => (
+          {["home", "about", "experience", "skills", "automation", "work", "contact"].map((id) => (
             <Text key={id} path={["nav", id]} label={id[0].toUpperCase() + id.slice(1)} />
           ))}
         </Grid>

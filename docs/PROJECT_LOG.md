@@ -48,11 +48,12 @@ Ye values Vercel → Project → Settings → Environment Variables mein set hot
 | `src/templates/registry.js` | 25 templates ki list (naam, layout, default colors/fonts) |
 | `src/templates/layouts/*.jsx` | 9 layouts: cosmic, stacked, bento, sidebar, terminal, ide, editorial, brutal, resume |
 | `src/templates/shared/` | Sab templates ke common hisse: `TopNav.jsx` (navbar), `blocks.jsx` (sections, education graph) |
+| `src/templates/shared/qa.jsx` | Automation cards, testing steps aur skill groups (sab templates ke liye) |
 | `src/templates/TemplateSwitcher.jsx` + `switcher.css` | Visitors ke liye theme switch button |
 | `src/templates/templates.css` | Templates ki common CSS (gradient text, animations) |
 | `src/admin/` | Admin panel (React). `AdminApp.jsx` = top bar + layout, `panels/` = har section ka form |
 | `src/admin/panels/Design.jsx` | Templates, favourites, visitor switcher settings, colors & fonts |
-| `src/admin/panels/Content.jsx` | Hero, about, experience, education, projects, skills waghera |
+| `src/admin/panels/Content.jsx` | Hero, about, experience, education, projects, skills, automation waghera |
 | `api/*.js` | Vercel serverless functions: `login`, `logout`, `session`, `gate`, `data`, `save`, `status`, `change-password`, `admin-path` |
 | `api/_lib/core.js` | Admin ka backend logic (auth, GitHub commit, lockout) |
 | `api/_lib/admin-auth.json` | Panel se badla gaya password aur admin address (sirf hash, asal value nahi) |
@@ -76,6 +77,20 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 ---
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
+
+### 2026-12-23: Resume ki maloomat aur Automation section
+- **Request:** Resume ki jo zaroori maloomat portfolio mein nahi thi wo add karna, portfolio ko professional banana, aur automation se related cheezein add karna.
+- **Kiya:**
+  - Naya **Automation** section: 3 cards (Selenium WebDriver + Java regression automation, Postman API testing, JMeter load testing) aur release testing ke 6 steps. Menu mein bhi "Automation" aa gaya.
+  - Skills ke neeche **My testing toolkit**: testing types, automation, API & performance, QA documentation, defect tools, platforms, methodology.
+  - Resume ke 5 projects add kiye: DealRevs, Eat & Repeat, The Beauty World, Fitness App, IMED. Resume wale projects list mein upar hain. BeeWell aur Vehicle Report ki detail resume ke mutabiq poori ki.
+  - Headline, intro, About aur Google description resume ki summary ke mutabiq dobara likhe.
+  - Cosmic template: project card par ab description aur platforms hamesha nazar aate hain, About mein numbers bhi hain. Tablet size par menu chhota kiya taake screen se bahar na jaye.
+  - Jis project ka screenshot na ho wahan naam wali saaf tile dikhti hai.
+- **Kaise chalta hai:** Sara data `src/data/portfolio.json` mein hai (`automation`, `skillGroups`, `skillsSection.groupsTitle`, `sections.automation`, `nav.automation`). 25 ke 25 templates wahin se parhte hain.
+- **Files:** `src/data/portfolio.json`, `src/templates/shared/qa.jsx`, `src/components/sections/Automation.jsx`, `src/components/ui/ProjectShot.jsx`, `src/components/cards/ProjectCard.jsx`, `src/templates/layouts/*.jsx`, `src/admin/panels/Content.jsx`, `public/images/projects/`.
+- **Branch:** `feature/resume-content-automation` (Adnan ki ijazat ke baad `main` mein merge hoga).
+- **Istemal:** Admin → **Automation** mein cards aur steps badlein. Admin → **Skills** mein neeche "Skill groups". Admin → **Projects** mein Fitness App aur IMED ka screenshot upload karein. Section chhupana ho to **Sections & SEO → Show / hide sections**.
 
 ### 2026-12-23: README se private admin maloomat hatayi
 - **Request:** README check karke wo maloomat hatana jo public nahi honi chahiye.
