@@ -62,12 +62,15 @@
       "company": "Vtechnocrat",
       "location": "Lahore, Pakistan",
       "period": "Aug 2024 – Present",
-      "description": "Testing 50+ production web and mobile products end to end, from requirement review to release sign-off.",
+      "description": "Testing 20+ production web and mobile products end to end, from requirement review to release sign-off.",
       "highlights": [
         "Design and execute detailed test scenarios and test cases covering positive, negative and edge-case flows.",
-        "Validate REST APIs with Postman and run load tests with JMeter.",
-        "Automate regression test cases with Selenium WebDriver (Java), reducing manual re-testing effort.",
-        "Log, prioritise and track defects in Jira, Confluence and Trello."
+        "Create and maintain test plans, test strategies and QA documentation for structured, repeatable testing.",
+        "Perform functional, regression, integration, smoke, UI/UX and cross-platform testing on every release cycle.",
+        "Validate REST APIs with Postman (status codes, payloads, error handling) and run load tests with JMeter.",
+        "Automate repetitive and regression test cases with Selenium WebDriver (Java), reducing manual re-testing effort.",
+        "Log, prioritise and track defects in Jira, Confluence and Trello with clear steps, evidence and severity.",
+        "Collaborate daily with developers, UI/UX designers and product managers to resolve issues and meet release dates."
       ]
     }
   ],
