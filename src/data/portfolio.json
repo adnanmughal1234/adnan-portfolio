@@ -17,7 +17,7 @@
   },
   "hero": {
     "greeting": "Hi, my name is",
-    "headline": "I'm a Software QA Engineer.",
+    "headline": "I'm a SQA Engineer.",
     "intro": "I have {years}+ years of hands-on experience testing web, Android, iOS and tablet applications across automotive, e-commerce, food delivery, healthcare and service-booking domains. I combine structured manual testing with Selenium WebDriver (Java) automation, API testing and performance testing to help teams ship stable, user-friendly releases.",
     "primaryCta": {
       "label": "View Work",

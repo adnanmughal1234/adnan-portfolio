@@ -84,7 +84,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
   - Naya **Automation** section: 3 cards (Selenium WebDriver + Java regression automation, Postman API testing, JMeter load testing) aur release testing ke 6 steps. Menu mein bhi "Automation" aa gaya.
   - Skills ke neeche **My testing toolkit**: testing types, automation, API & performance, QA documentation, defect tools, platforms, methodology.
   - Resume ke 5 projects add kiye: DealRevs, Eat & Repeat, The Beauty World, Fitness App, IMED. Resume wale projects list mein upar hain. BeeWell aur Vehicle Report ki detail resume ke mutabiq poori ki.
-  - Headline, intro, About aur Google description resume ki summary ke mutabiq dobara likhe.
+  - Intro, About aur Google description resume ki summary ke mutabiq dobara likhe. Headline Adnan ke kehne par pehle wali hi rakhi ("I'm a SQA Engineer.").
   - Cosmic template: project card par ab description aur platforms hamesha nazar aate hain, About mein numbers bhi hain. Tablet size par menu chhota kiya taake screen se bahar na jaye.
   - Jis project ka screenshot na ho wahan naam wali saaf tile dikhti hai.
 - **Kaise chalta hai:** Sara data `src/data/portfolio.json` mein hai (`automation`, `skillGroups`, `skillsSection.groupsTitle`, `sections.automation`, `nav.automation`). 25 ke 25 templates wahin se parhte hain.
