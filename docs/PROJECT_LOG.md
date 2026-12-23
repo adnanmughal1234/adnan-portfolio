@@ -4,7 +4,7 @@ Is file mein portfolio par hone wala **har kaam** likha jata hai: kya badla, kyu
 Har naye task ke foran baad isi file mein nayi entry add hoti hai (sab se nayi entry sab se upar, "Kaam ki tareekh-war list" mein).
 
 > Password, token ya koi bhi secret is file mein kabhi nahi likha jata. Repo public hai.
-> Password aur login ka poora step-by-step guide [README.md](../README.md#password-aur-admin-login-step-by-step-guide) mein hai.
+> Password aur login ka guide public repo mein nahi rakha jata. Us ki private copy sirf Adnan ke computer par hai.
 
 ---
 
@@ -58,7 +58,7 @@ Ye values Vercel → Project → Settings → Environment Variables mein set hot
 | `api/_lib/admin-auth.json` | Panel se badla gaya password aur admin address (sirf hash, asal value nahi) |
 | `src/setupProxy.js` | Local computer par `/api` ko chalane ke liye |
 | `vercel.json` | Routes, security headers, functions config |
-| `README.md` | Setup, password guide, aam maslon ka hal (Roman Urdu) |
+| `README.md` | Setup, admin panel ka istemal, aam maslon ka hal (Roman Urdu) |
 | `docs/PROJECT_LOG.md` | Yeh file |
 
 ---
@@ -76,6 +76,12 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 ---
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
+
+### 2026-12-23: README se private admin maloomat hatayi
+- **Request:** README check karke wo maloomat hatana jo public nahi honi chahiye.
+- **Kiya:** Admin login aur security ki tafseel README se hatayi. Content edit karna, templates, setup aur aam maslon ka hal wahin hai.
+- **Files:** `README.md`, `docs/PROJECT_LOG.md`.
+- **Istemal:** Password aur login ke steps ab private guide mein dekhein, jo sirf Adnan ke computer par hai aur git mein shamil nahi. README mein aisi tafseel dobara na likhein.
 
 ### 2026-12-19: "Switch theme" button ka icon badla
 - **Request:** Switch theme button ka icon change karna.
