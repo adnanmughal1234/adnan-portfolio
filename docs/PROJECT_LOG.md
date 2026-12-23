@@ -15,7 +15,7 @@ Har naye task ke foran baad isi file mein nayi entry add hoti hai (sab se nayi e
 | Live site | https://adnan-sqa.vercel.app |
 | GitHub repo | `adnanmughal1234/adnan-portfolio` (public) |
 | Hosting | Vercel (project `madnanportfolio`). `main` branch par push hote hi khud deploy hota hai |
-| Admin panel | `https://adnan-sqa.vercel.app/admin-adnan` (default address, admin se badla ja sakta hai) |
+| Admin panel | Address public file mein nahi likha jata (admin se badla ja sakta hai) |
 | Tech | React (Create React App), Tailwind CSS, Vercel serverless functions (`/api`) |
 | Content | `src/data/portfolio.json` (sara text, projects, experience, skills, theme) |
 
@@ -32,7 +32,7 @@ Har naye task ke foran baad isi file mein nayi entry add hoti hai (sab se nayi e
 | `ADMIN_PASSWORD` | Admin login ka password (recovery bhi isi se hoti hai) |
 | `GITHUB_TOKEN` | Admin ko GitHub par publish karne ki ijazat (fine-grained token, sirf is repo par Contents: read/write) |
 | `ADMIN_SECRET` | (optional) session signing ke liye extra secret |
-| `ADMIN_TOTP_SECRET` | (optional) 2FA authenticator ke liye. Abhi on nahi hai |
+| `ADMIN_TOTP_SECRET` | (optional) 2FA authenticator ke liye |
 
 Ye values Vercel → Project → Settings → Environment Variables mein set hoti hain. Inhein kabhi chat ya code mein paste nahi karna.
 
@@ -79,7 +79,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ### 2026-12-23: README se private admin maloomat hatayi
 - **Request:** README check karke wo maloomat hatana jo public nahi honi chahiye.
-- **Kiya:** Admin login aur security ki tafseel README se hatayi. Content edit karna, templates, setup aur aam maslon ka hal wahin hai.
+- **Kiya:** Admin login aur security ki tafseel README se hatayi. Is log se bhi admin ki private maloomat hatayi. Content edit karna, templates, setup aur aam maslon ka hal wahin hai.
 - **Files:** `README.md`, `docs/PROJECT_LOG.md`.
 - **Istemal:** Password aur login ke steps ab private guide mein dekhein, jo sirf Adnan ke computer par hai aur git mein shamil nahi. README mein aisi tafseel dobara na likhein.
 
@@ -129,8 +129,8 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 ### 2026-12-18: Eye icons
 - Login aur admin settings mein password aur admin address fields par 👁 show/hide button. Commit `554462b`.
 
-### 2026-12-18: Admin address `/admin-adnan` aur logout icon
-- Default admin address `/admin-adnan`. Admin → **Sections & SEO → Admin address** se badla ja sakta hai. Logout ka naya icon. Commit `c691b92`.
+### 2026-12-18: Admin address aur logout icon
+- Admin address set kiya. Admin → **Sections & SEO → Admin address** se badla ja sakta hai. Logout ka naya icon. Commit `c691b92`.
 
 ### 2026-12-18: Admin security
 - Admin sirf khufia address par khulta hai, httpOnly session cookie, 5 ghalat koshishon par 15 minute lockout, optional 2FA (authenticator app), security headers. Commit `99acbba`.
