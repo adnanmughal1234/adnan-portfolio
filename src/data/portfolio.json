@@ -17,7 +17,7 @@
   },
   "hero": {
     "greeting": "Hi, my name is",
-    "headline": "I'm a Software Quality Assurance Engineer.",
+    "headline": "I'm a SQA Engineer.",
     "intro": "I have {years}+ years of hands-on experience testing web, Android, iOS and tablet applications across automotive, e-commerce, food delivery, healthcare and service-booking domains. I combine structured manual testing with Selenium WebDriver (Java) automation, API testing and performance testing to help teams ship stable, user-friendly releases.",
     "primaryCta": {
       "label": "View Work",
@@ -31,7 +31,7 @@
   "about": {
     "title": "About",
     "lead": "I find the problems before your users do.",
-    "body": "I'm a Software Quality Assurance Engineer with {years}+ years of hands-on experience. I write test plans, test scenarios and test cases, and run functional, regression, integration, smoke, UI/UX, API (Postman) and performance (JMeter) testing. I build Selenium WebDriver (Java) automation for regression suites and track defects end to end in Jira. I work closely with developers, designers and product owners in Agile teams, from requirement review to release sign-off.",
+    "body": "I'm a SQA Engineer with {years}+ years of hands-on experience. I write test plans, test scenarios and test cases, and run functional, regression, integration, smoke, UI/UX, API (Postman) and performance (JMeter) testing. I build Selenium WebDriver (Java) automation for regression suites and track defects end to end in Jira. I work closely with developers, designers and product owners in Agile teams, from requirement review to release sign-off.",
     "highlight": "{years}+ years"
   },
   "stats": [
@@ -365,31 +365,6 @@
       "image": "/images/projects/beewellapp-com.webp",
       "github": "",
       "live": "https://beewellapp.com/"
-    },
-    {
-      "id": "fitness-app",
-      "name": "Fitness App",
-      "description": "Gym and workout tracker. Tested daily workout logging, muscle-group exercises, and sets and reps tracking.",
-      "tags": [
-        "Web",
-        "Android"
-      ],
-      "image": "",
-      "github": "",
-      "live": "https://play.google.com/store/apps/details?id=fitness.online.app"
-    },
-    {
-      "id": "imed",
-      "name": "IMED",
-      "description": "Mobile application. Validated employee check-in and check-out flows for accuracy and reliability.",
-      "tags": [
-        "Android",
-        "iOS",
-        "Healthcare"
-      ],
-      "image": "",
-      "github": "",
-      "live": "https://apps.apple.com/us/app/imed-urgent-care/id6737147514"
     },
     {
       "id": "biostarks",
