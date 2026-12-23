@@ -17,7 +17,9 @@ export const PortfolioProvider = ({ data, resolveAsset = identity, preview = fal
     const fill = (text) => (typeof text === "string" ? text.replace(/\{years\}/g, years) : (text ?? ""));
     const show = (id) =>
       id === "home" || (data.sections?.[id] !== false && (id !== "automation" || Boolean(data.automation)));
-    const navLinks = SECTION_ORDER.filter(show).map((id) => ({ id, label: data.nav?.[id] || id }));
+    // `menu.<id>: false` hides only the menu link; the section stays on the page.
+    const inMenu = (id) => show(id) && data.menu?.[id] !== false;
+    const navLinks = SECTION_ORDER.filter(inMenu).map((id) => ({ id, label: data.nav?.[id] || id }));
     return { data, fill, show, navLinks, asset: resolveAsset, preview };
   }, [data, resolveAsset, preview]);
 

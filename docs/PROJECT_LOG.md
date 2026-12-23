@@ -78,6 +78,13 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
+### 2026-12-24: Navbar se Automation link hide kiya
+- **Request:** Navbar lambi lag rahi thi, us mein se Automation hide karna.
+- **Kiya:** Automation ka link sab templates ke menu se (computer aur mobile) hat gaya. Automation section page par waise hi hai. Us section par scroll karte waqt menu mein **Skills** highlight rehta hai.
+- **Files:** `src/data/portfolio.json` (`menu.automation: false`), `src/data/PortfolioContext.js`, `src/hooks/useActiveSection.js`, `src/admin/panels/Content.jsx`.
+- **Branch:** `feature/nav-hide-automation`.
+- **Istemal:** Admin → **Sections & SEO → Show / hide menu links** se koi bhi link hide ya wapas show karein. Poora section hatana ho to us ke upar wala **Show / hide sections** istemal karein.
+
 ### 2026-12-23: "My testing toolkit" ka naya design
 - **Request:** Skills ke neeche wala toolkit section bohat simple lag raha tha, us ka UI behtar karna.
 - **Kiya:** Sada headings aur pills ki jagah icon wale cards banaye. Pehla group (Testing types) poori chaurai ka bara card hai, baqi 3-3 ki qataron mein hain. Groups kam ya zyada hon to aakhri cards khud phail kar khali jagah bhar dete hain. Content wohi hai.

@@ -451,6 +451,19 @@ export const SettingsPanel = () => {
           />
         ))}
       </Card>
+      <Card
+        title="Show / hide menu links"
+        description="Turn a link off to keep the menu short. The section itself stays on the page."
+      >
+        {SECTION_LABELS.map(({ id, label }) => (
+          <Toggle
+            key={id}
+            label={label}
+            checked={draft.menu?.[id] !== false}
+            onChange={(on) => update(["menu", id], on)}
+          />
+        ))}
+      </Card>
       <Card title="Menu labels">
         <Grid cols={3}>
           {["home", "about", "experience", "skills", "automation", "work", "contact"].map((id) => (

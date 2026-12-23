@@ -492,6 +492,9 @@
     "contact": "Contact",
     "resume": "Resume"
   },
+  "menu": {
+    "automation": false
+  },
   "footer": {
     "text": "Designed & built by Muhammad Adnan"
   },
