@@ -82,7 +82,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 - **Request:** Login ke baad jo sada "Loading" text aata tha us ki jagah proper loading. Pehla version (logo aur ghoomta ring) pasand nahi aaya, is liye premium loading banayi.
 - **Kiya:** Ab login ke foran baad admin ka apna dhancha (top bar, sidebar, cards aur preview) halke blocks mein nazar aata hai, jin par naram si roshni guzarti hai. Data aate hi ye dhancha asli panel mein fade ho jata hai. Light, Blue aur Black teeno themes ke rang leta hai, aur mobile par preview wala hissa nahi dikhata. Admin khulte waqt session check par sirf upar aik patli chalti line aati hai. Jis computer par "reduce motion" on ho wahan harkat band rehti hai.
 - **Files:** `src/admin/Loading.jsx` (`PanelSkeleton`, `OpeningScreen`), `src/admin/AdminApp.jsx`, `src/admin/admin.css` (`.adm-bone`, `.adm-skel`, rang `--a-bone`, `--a-bone-soft`, `--a-sheen`).
-- **Branch:** `feature/admin-loading-screen` (abhi `main` mein merge nahi hui).
+- **Branch:** `feature/admin-loading-screen`, Adnan ki ijazat se `main` mein merge hui.
 - **Istemal:** Khud chalta hai, kuch karne ki zaroorat nahi. Sidebar ke groups ya pages kam zyada hon to `Loading.jsx` mein `SIDE_ROWS` bhi badlein taake dhancha asli panel se milta rahe.
 
 ### 2026-12-24: "Short name" field khatam ki
