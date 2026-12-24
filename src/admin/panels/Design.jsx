@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { FiRotateCcw, FiStar, FiX } from "react-icons/fi";
 import { templates, getTemplate } from "../../templates/registry";
 import { COLOR_KEYS, FONT_OPTIONS, fontStack, loadFonts, resolveTheme } from "../../templates/theme";
 import { Card, Text, Toggle, useAdmin } from "../fields";
@@ -160,7 +161,7 @@ const SwitcherCard = ({ favorites, toggleFavorite }) => {
   const main = getTemplate(draft.theme?.template);
   return (
     <Card
-      title="⭐ Visitor design switcher"
+      title="Visitor design switcher"
       description="Adds a “Switch theme” button on your website. Visitors can try your favourite templates; it is only a preview for them and nothing is saved."
     >
       <Toggle
@@ -196,12 +197,12 @@ const SwitcherCard = ({ favorites, toggleFavorite }) => {
                 onClick={() => toggleFavorite(id)}
                 title="Remove from favourites"
               >
-                ★ {getTemplate(id).name} <span aria-hidden="true">✕</span>
+                {getTemplate(id).name} <FiX aria-hidden="true" />
               </button>
             ))}
           </div>
         ) : (
-          <p className="adm-hint">Tap the ☆ star on a template below to add it (up to {MAX_FAVORITES}).</p>
+          <p className="adm-hint">Tap the star on a template below to add it (up to {MAX_FAVORITES}).</p>
         )}
       </div>
     </Card>
@@ -270,7 +271,7 @@ export const TemplatesPanel = () => {
                   }
                   title={favorites.includes(t.id) ? "Favourite (shown to visitors)" : "Add to favourites"}
                 >
-                  {favorites.includes(t.id) ? "★" : "☆"}
+                  <FiStar aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -329,12 +330,12 @@ export const DesignPanel = () => {
   return (
     <>
       <Card
-        title={`Colors & fonts — ${template.name}`}
+        title={`Colors for ${template.name}`}
         description="Changes apply to the template in use. Every template remembers its own colors."
         actions={
           isCustomized && (
             <button type="button" className="adm-btn adm-btn-ghost" onClick={() => update(base, undefined)}>
-              ↺ Reset to original
+              <FiRotateCcw aria-hidden="true" /> Reset to original
             </button>
           )
         }
@@ -425,7 +426,7 @@ export const DesignPanel = () => {
             max="32"
             value={theme.radius}
             onChange={(e) => update([...base, "radius"], Number(e.target.value))}
-            className="w-full accent-indigo-600"
+            className="w-full accent-teal-700"
           />
           <div className="mt-2 flex gap-3">
             {[0, 8, 16, 28].map((r) => (

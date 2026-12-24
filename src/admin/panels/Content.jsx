@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
+import { FiDownload, FiUpload } from "react-icons/fi";
 import { api } from "../api";
 import { SOCIAL_ICONS, TOPIC_ICONS } from "../../components/ui/Icon";
 import Icon from "../../components/ui/Icon";
@@ -531,10 +532,10 @@ const BackupTools = () => {
   return (
     <div className="flex flex-wrap gap-2">
       <button type="button" className="adm-btn adm-btn-soft" onClick={download}>
-        ⬇ Download backup
+        <FiDownload aria-hidden="true" /> Download backup
       </button>
       <label className="adm-btn adm-btn-ghost cursor-pointer">
-        ⬆ Load backup
+        <FiUpload aria-hidden="true" /> Load backup
         <input
           type="file"
           accept="application/json"
@@ -599,7 +600,7 @@ const AdminPathCard = () => {
 
   return (
     <Card
-      title="🔒 Admin address"
+      title="Admin address"
       description="The secret address where this admin panel opens. Any other address shows the normal website."
     >
       <div className="adm-hint flex items-center gap-1">
@@ -732,7 +733,7 @@ const PasswordCard = () => {
   };
 
   return (
-    <Card title="🔑 Change password" description="Enter your current password, then the new one twice.">
+    <Card title="Change password" description="Enter your current password, then the new one twice.">
       {done?.mode === "github" ? (
         <p className="adm-hint">
           New password saved. It starts working after Vercel finishes deploying (1–2 minutes); until then use
@@ -772,7 +773,7 @@ const PasswordCard = () => {
             <Field
               id={ids.again}
               label="Confirm new password"
-              hint={mismatch ? "Passwords don't match." : form.again && !mismatch ? "✓ Matches" : ""}
+              hint={mismatch ? "Passwords don't match." : form.again && !mismatch ? "Passwords match." : ""}
             >
               <SecretInput
                 id={ids.again}

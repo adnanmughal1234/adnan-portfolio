@@ -1,7 +1,35 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FiLogOut } from "react-icons/fi";
+import {
+  FiAlertCircle,
+  FiArrowLeft,
+  FiBriefcase,
+  FiCheck,
+  FiCheckCircle,
+  FiDroplet,
+  FiExternalLink,
+  FiEye,
+  FiEyeOff,
+  FiFileText,
+  FiFolder,
+  FiInfo,
+  FiLayers,
+  FiLayout,
+  FiLink,
+  FiLoader,
+  FiLogOut,
+  FiMail,
+  FiMonitor,
+  FiRotateCcw,
+  FiSliders,
+  FiSmartphone,
+  FiTablet,
+  FiTerminal,
+  FiUploadCloud,
+  FiUser,
+} from "react-icons/fi";
 import bundled from "../data/portfolio.json";
 import { getTemplate } from "../templates/registry";
+import { loadFonts } from "../templates/theme";
 import { api, setGate } from "./api";
 import { setFavicon } from "../favicon";
 import { AdminContext, EyeButton } from "./fields";
@@ -22,25 +50,134 @@ import "./admin.css";
 
 const DRAFT_KEY = "portfolio-admin-draft";
 
-const PANELS = [
-  { id: "templates", label: "Templates", icon: "🎨", Component: TemplatesPanel },
-  { id: "design", label: "Colors & fonts", icon: "🖌️", Component: DesignPanel },
-  { id: "profile", label: "Profile & hero", icon: "👤", Component: ProfilePanel },
-  { id: "about", label: "About", icon: "📝", Component: AboutPanel },
-  { id: "experience", label: "Experience", icon: "💼", Component: ExperiencePanel },
-  { id: "skills", label: "Skills", icon: "🧠", Component: SkillsPanel },
-  { id: "automation", label: "Automation", icon: "🤖", Component: AutomationPanel },
-  { id: "projects", label: "Projects", icon: "🚀", Component: ProjectsPanel },
-  { id: "social", label: "Links & resume", icon: "🔗", Component: SocialPanel },
-  { id: "contact", label: "Contact", icon: "✉️", Component: ContactPanel },
-  { id: "settings", label: "Sections & SEO", icon: "⚙️", Component: SettingsPanel },
+/** Sidebar groups. Every icon comes from the same outline set (Feather), so the panel looks consistent. */
+const PANEL_GROUPS = [
+  {
+    label: "Design",
+    panels: [
+      {
+        id: "templates",
+        label: "Templates",
+        hint: "Choose the design of your website.",
+        Icon: FiLayout,
+        Component: TemplatesPanel,
+      },
+      {
+        id: "design",
+        label: "Colors & fonts",
+        hint: "Adjust the template you are using.",
+        Icon: FiDroplet,
+        Component: DesignPanel,
+      },
+    ],
+  },
+  {
+    label: "Content",
+    panels: [
+      {
+        id: "profile",
+        label: "Profile & hero",
+        hint: "Your name, role, photo and first screen.",
+        Icon: FiUser,
+        Component: ProfilePanel,
+      },
+      {
+        id: "about",
+        label: "About",
+        hint: "Your introduction and key numbers.",
+        Icon: FiFileText,
+        Component: AboutPanel,
+      },
+      {
+        id: "experience",
+        label: "Experience",
+        hint: "Jobs and education.",
+        Icon: FiBriefcase,
+        Component: ExperiencePanel,
+      },
+      {
+        id: "skills",
+        label: "Skills",
+        hint: "Skill cards and skill groups.",
+        Icon: FiLayers,
+        Component: SkillsPanel,
+      },
+      {
+        id: "automation",
+        label: "Automation",
+        hint: "Automation cards and your testing process.",
+        Icon: FiTerminal,
+        Component: AutomationPanel,
+      },
+      {
+        id: "projects",
+        label: "Projects",
+        hint: "The work you want to show.",
+        Icon: FiFolder,
+        Component: ProjectsPanel,
+      },
+      {
+        id: "social",
+        label: "Links & resume",
+        hint: "Resume file and social profiles.",
+        Icon: FiLink,
+        Component: SocialPanel,
+      },
+      {
+        id: "contact",
+        label: "Contact",
+        hint: "Text of the contact form.",
+        Icon: FiMail,
+        Component: ContactPanel,
+      },
+    ],
+  },
+  {
+    label: "Settings",
+    panels: [
+      {
+        id: "settings",
+        label: "Sections & SEO",
+        hint: "Menu, search results, backup and security.",
+        Icon: FiSliders,
+        Component: SettingsPanel,
+      },
+    ],
+  },
 ];
+const PANELS = PANEL_GROUPS.flatMap((g) => g.panels);
 
 const DEVICES = [
-  { id: "desktop", label: "Desktop", width: 1280 },
-  { id: "tablet", label: "Tablet", width: 820 },
-  { id: "mobile", label: "Mobile", width: 390 },
+  { id: "desktop", label: "Desktop", Icon: FiMonitor, width: 1280 },
+  { id: "tablet", label: "Tablet", Icon: FiTablet, width: 820 },
+  { id: "mobile", label: "Mobile", Icon: FiSmartphone, width: 390 },
 ];
+
+const Logo = ({ small }) => (
+  <span className={`adm-logo ${small ? "is-sm" : ""}`} aria-hidden="true">
+    MA
+  </span>
+);
+
+/** Small status in the top bar: icon + text (icon only on phones). */
+const Status = ({ type, icon: StatusIcon, label, href }) => {
+  const content = (
+    <>
+      <StatusIcon className={type === "busy" ? "adm-spin" : ""} aria-hidden="true" />
+      <span className="adm-hide-sm">{label}</span>
+    </>
+  );
+  const props = { className: `adm-pill is-${type}`, title: label, "aria-label": label };
+  return href ? (
+    <a {...props} href={href} target="_blank" rel="noopener noreferrer">
+      {content}
+    </a>
+  ) : (
+    <span {...props} role="status">
+      {content}
+    </span>
+  );
+};
 
 /* ---------------- Login ---------------- */
 
@@ -69,7 +206,7 @@ const Login = ({ onLogin, totp }) => {
   return (
     <div className="adm-login">
       <form onSubmit={submit} className="adm-login-card">
-        <div className="adm-logo">✦</div>
+        <Logo />
         <h1>Portfolio Admin</h1>
         <p className="adm-hint">
           {totp
@@ -129,8 +266,8 @@ const Login = ({ onLogin, totp }) => {
         >
           {busy ? "Checking..." : "Log in"}
         </button>
-        <a href="/" className="adm-hint mt-6 block text-center hover:underline">
-          ← Back to website
+        <a href="/" className="adm-back">
+          <FiArrowLeft aria-hidden="true" /> Back to website
         </a>
       </form>
     </div>
@@ -139,13 +276,19 @@ const Login = ({ onLogin, totp }) => {
 
 /* ---------------- Dialogs & toasts ---------------- */
 
+const TOAST_ICONS = { success: FiCheckCircle, error: FiAlertCircle, info: FiInfo };
+
 const Toasts = ({ toasts }) => (
   <div className="adm-toasts" aria-live="polite">
-    {toasts.map((t) => (
-      <div key={t.id} className={`adm-toast is-${t.type}`}>
-        {t.message}
-      </div>
-    ))}
+    {toasts.map((t) => {
+      const ToastIcon = TOAST_ICONS[t.type] || FiInfo;
+      return (
+        <div key={t.id} className={`adm-toast is-${t.type}`}>
+          <ToastIcon aria-hidden="true" />
+          <span>{t.message}</span>
+        </div>
+      );
+    })}
   </div>
 );
 
@@ -206,7 +349,7 @@ const PublishDialog = ({ open, mode, onCancel, onPublish, changes }) => {
             Cancel
           </button>
           <button type="submit" className="adm-btn adm-btn-primary">
-            🚀 Publish
+            <FiUploadCloud aria-hidden="true" /> Publish
           </button>
         </div>
       </form>
@@ -272,6 +415,7 @@ const Preview = ({ draft, assets, device, onDevice }) => {
               className={device === d.id ? "is-active" : ""}
               onClick={() => onDevice(d.id)}
             >
+              <d.Icon aria-hidden="true" />
               {d.label}
             </button>
           ))}
@@ -381,7 +525,7 @@ const Editor = ({ mode: initialMode, onLogout }) => {
         const res = await api.status(deploy.sha);
         if (res.state && res.state !== "pending" && res.state !== "unknown") {
           setDeploy((d) => ({ ...d, ...res }));
-          if (res.state === "success") notify("🎉 Website is live with your changes!", "success");
+          if (res.state === "success") notify("Your changes are live.", "success");
           if (res.state === "failure" || res.state === "error")
             notify("Vercel deployment failed. Open the link to see why.", "error");
         }
@@ -473,48 +617,31 @@ const Editor = ({ mode: initialMode, onLogout }) => {
       <div className={`adm-shell ${showPreview ? "" : "no-preview"}`}>
         <header className="adm-top">
           <div className="flex items-center gap-2">
-            <span className="adm-logo is-sm">✦</span>
-            <strong className="adm-hide-sm">Portfolio Admin</strong>
+            <Logo small />
+            <strong className="adm-brand adm-hide-sm">Portfolio Admin</strong>
           </div>
           <div className="adm-top-status">
             {publishing ? (
-              <span className="adm-pill is-busy">
-                ⏳ <span className="adm-hide-sm">Publishing…</span>
-              </span>
+              <Status type="busy" icon={FiLoader} label="Publishing…" />
             ) : dirty ? (
-              <span className="adm-pill is-warn" title="Unsaved changes">
-                ● <span className="adm-hide-sm">Unsaved changes</span>
-              </span>
+              <Status type="warn" icon={FiAlertCircle} label="Unsaved changes" />
             ) : deploy?.state === "pending" ? (
-              <span className="adm-pill is-busy" title="Deploying to Vercel">
-                ⏳ <span className="adm-hide-sm">Deploying to Vercel…</span>
-              </span>
+              <Status type="busy" icon={FiLoader} label="Deploying to Vercel…" />
             ) : deploy?.state === "success" ? (
-              <a
-                className="adm-pill is-ok"
-                href={deploy.url || "/"}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ✓ Live
-              </a>
+              <Status type="ok" icon={FiCheckCircle} label="Live" href={deploy.url || "/"} />
             ) : deploy?.state === "failure" || deploy?.state === "error" ? (
-              <a
-                className="adm-pill is-error"
+              <Status
+                type="error"
+                icon={FiAlertCircle}
+                label="Deploy failed"
                 href={deploy.url || deploy.commitUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                ✕ <span className="adm-hide-sm">Deploy failed</span>
-              </a>
+              />
             ) : (
-              <span className="adm-pill is-ok" title="All saved">
-                ✓ <span className="adm-hide-sm">All saved</span>
-              </span>
+              <Status type="ok" icon={FiCheck} label="All saved" />
             )}
             {deploy?.commitUrl && (
               <a
-                className="adm-hint adm-hide-sm hover:underline"
+                className="adm-commit adm-hide-sm"
                 href={deploy.commitUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -526,22 +653,23 @@ const Editor = ({ mode: initialMode, onLogout }) => {
           <div className="adm-top-actions">
             <button
               type="button"
-              className="adm-btn adm-btn-ghost"
+              className="adm-btn adm-btn-quiet"
               onClick={() => setShowPreview((v) => !v)}
               title={showPreview ? "Hide preview" : "Preview"}
               aria-label={showPreview ? "Hide preview" : "Preview"}
             >
-              {showPreview ? "✕" : "👁"}{" "}
+              {showPreview ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
               <span className="adm-hide-sm">{showPreview ? "Hide preview" : "Preview"}</span>
             </button>
             <a
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="adm-btn adm-btn-ghost adm-hide-sm"
+              className="adm-btn adm-btn-quiet adm-hide-sm"
             >
-              View site ↗
+              <FiExternalLink aria-hidden="true" /> View site
             </a>
+            <span className="adm-divider adm-hide-sm" aria-hidden="true" />
             {dirty && (
               <button
                 type="button"
@@ -550,7 +678,8 @@ const Editor = ({ mode: initialMode, onLogout }) => {
                 title="Discard changes"
                 aria-label="Discard changes"
               >
-                ↺ <span className="adm-hide-sm">Discard</span>
+                <FiRotateCcw aria-hidden="true" />
+                <span className="adm-hide-sm">Discard</span>
               </button>
             )}
             <button
@@ -559,11 +688,12 @@ const Editor = ({ mode: initialMode, onLogout }) => {
               disabled={!dirty || publishing}
               onClick={() => setPublishOpen(true)}
             >
-              🚀 Publish
+              <FiUploadCloud aria-hidden="true" /> Publish
             </button>
+            <span className="adm-divider adm-hide-sm" aria-hidden="true" />
             <button
               type="button"
-              className="adm-btn adm-btn-ghost"
+              className="adm-btn adm-btn-quiet"
               onClick={confirmLogout}
               title="Log out"
               aria-label="Log out"
@@ -575,16 +705,22 @@ const Editor = ({ mode: initialMode, onLogout }) => {
         </header>
 
         <nav className="adm-side" aria-label="Admin sections">
-          {PANELS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`adm-side-link ${panel === p.id ? "is-active" : ""}`}
-              onClick={() => setPanel(p.id)}
-            >
-              <span aria-hidden="true">{p.icon}</span>
-              <span>{p.label}</span>
-            </button>
+          {PANEL_GROUPS.map((group) => (
+            <div key={group.label} className="adm-side-group">
+              <p className="adm-side-label">{group.label}</p>
+              {group.panels.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`adm-side-link ${panel === p.id ? "is-active" : ""}`}
+                  aria-current={panel === p.id ? "page" : undefined}
+                  onClick={() => setPanel(p.id)}
+                >
+                  <p.Icon aria-hidden="true" />
+                  <span>{p.label}</span>
+                </button>
+              ))}
+            </div>
           ))}
           <div className="adm-side-foot">
             <p className="adm-hint">Template in use</p>
@@ -602,10 +738,14 @@ const Editor = ({ mode: initialMode, onLogout }) => {
               onChange={(e) => setPanel(e.target.value)}
               aria-label="Section"
             >
-              {PANELS.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.icon} {p.label}
-                </option>
+              {PANEL_GROUPS.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.panels.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -659,9 +799,10 @@ const Editor = ({ mode: initialMode, onLogout }) => {
             </div>
           )}
 
-          <h2 className="adm-title">
-            <span aria-hidden="true">{current.icon}</span> {current.label}
-          </h2>
+          <header className="adm-page-head">
+            <h2 className="adm-title">{current.label}</h2>
+            <p>{current.hint}</p>
+          </header>
           <Panel />
         </main>
 
@@ -689,6 +830,8 @@ const Editor = ({ mode: initialMode, onLogout }) => {
 
 export default function AdminApp({ gate, totp }) {
   const [auth, setAuth] = useState(undefined); // undefined = checking, null = logged out
+
+  useEffect(() => loadFonts(["Inter"]), []);
 
   useEffect(() => {
     setGate(gate);

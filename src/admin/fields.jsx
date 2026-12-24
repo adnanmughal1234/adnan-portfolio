@@ -1,5 +1,14 @@
 import React, { createContext, useContext, useId, useRef, useState } from "react";
-import { FiEye, FiEyeOff } from "react-icons/fi";
+import {
+  FiArrowDown,
+  FiArrowUp,
+  FiChevronDown,
+  FiEye,
+  FiEyeOff,
+  FiPlus,
+  FiTrash2,
+  FiX,
+} from "react-icons/fi";
 import { getIn, moveItem } from "./utils";
 import { prepareUpload } from "./files";
 
@@ -124,7 +133,7 @@ export const TagsInput = ({ path, label, hint, placeholder = "Type and press Ent
               aria-label={`Remove ${t}`}
               onClick={() => setTags(tags.filter((x) => x !== t))}
             >
-              ×
+              <FiX aria-hidden="true" />
             </button>
           </span>
         ))}
@@ -272,8 +281,8 @@ export const ListEditor = ({
       title={title}
       description={description}
       actions={
-        <button type="button" className="adm-btn adm-btn-primary" onClick={add}>
-          + {addLabel}
+        <button type="button" className="adm-btn adm-btn-ghost" onClick={add}>
+          <FiPlus aria-hidden="true" /> {addLabel}
         </button>
       }
     >
@@ -290,9 +299,7 @@ export const ListEditor = ({
               >
                 <span className="adm-list-num">{i + 1}</span>
                 <span className="truncate">{itemLabel(item) || <em>Untitled</em>}</span>
-                <span className="adm-chevron" aria-hidden="true">
-                  ▾
-                </span>
+                <FiChevronDown className="adm-chevron" aria-hidden="true" />
               </button>
               <div className="adm-list-actions">
                 <button
@@ -302,7 +309,7 @@ export const ListEditor = ({
                   onClick={() => move(i, -1)}
                   disabled={i === 0}
                 >
-                  ↑
+                  <FiArrowUp aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -311,7 +318,7 @@ export const ListEditor = ({
                   onClick={() => move(i, 1)}
                   disabled={i === items.length - 1}
                 >
-                  ↓
+                  <FiArrowDown aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -320,7 +327,7 @@ export const ListEditor = ({
                   className="is-danger"
                   onClick={() => remove(i)}
                 >
-                  🗑
+                  <FiTrash2 aria-hidden="true" />
                 </button>
               </div>
             </div>

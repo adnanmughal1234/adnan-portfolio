@@ -47,7 +47,7 @@ Website ka saara content admin panel se change hota hai. Code chhune ki zaroorat
 
 - Left side se section chunein: Templates, Colors & fonts, Profile, About, Experience, Skills, Projects, Links & resume, Contact, Sections & SEO
 - Right side par **Live preview** hai: har change foran dikhta hai (Desktop / Tablet / Mobile)
-- **Publish** dabayein: changes GitHub par commit hote hain aur Vercel 1–2 minute mein live website update kar deta hai. Top bar mein "Deploying…" aur phir "✓ Live" dikhega.
+- **Publish** dabayein: changes GitHub par commit hote hain aur Vercel 1–2 minute mein live website update kar deta hai. Top bar mein "Deploying…" aur phir "Live" dikhega.
 
 Images (project screenshots, skill icons, photo) upload karte waqt browser khud unhein chhota karke `.webp` bana deta hai. Resume PDF bhi upload ho sakti hai (3 MB tak).
 
