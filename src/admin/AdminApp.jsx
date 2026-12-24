@@ -5,6 +5,7 @@ import {
   FiBriefcase,
   FiCheck,
   FiCheckCircle,
+  FiCpu,
   FiDroplet,
   FiExternalLink,
   FiEye,
@@ -25,7 +26,6 @@ import {
   FiSmartphone,
   FiSun,
   FiTablet,
-  FiTerminal,
   FiUploadCloud,
   FiUser,
 } from "react-icons/fi";
@@ -156,7 +156,7 @@ const PANEL_GROUPS = [
         id: "automation",
         label: "Automation",
         hint: "Automation cards and your testing process.",
-        Icon: FiTerminal,
+        Icon: FiCpu,
         Component: AutomationPanel,
       },
       {

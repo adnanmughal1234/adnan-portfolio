@@ -41,6 +41,8 @@
   --a-backdrop: rgb(24 24 27 / 0.45);
   --a-star: #d97706;
   --a-star-bg: rgb(255 255 255 / 0.92);
+  --a-tab: #0f766e;
+  --a-tab-text: #ffffff;
   color-scheme: light;
   font-family:
     Inter,
@@ -96,6 +98,7 @@
   --a-star: #fbbf24;
   --a-star-bg: rgb(17 26 44 / 0.88);
   --a-accent-fill: #0e7490;
+  --a-tab: #2563eb;
   color-scheme: dark;
   scrollbar-color: #3a4a68 #0b1220;
 }
@@ -221,14 +224,14 @@
   color: var(--a-text);
 }
 .adm-side-link.is-active svg {
-  color: var(--a-primary);
+  color: var(--a-tab-text);
 }
 .adm-side-link:hover {
   background: var(--a-soft);
 }
 .adm-side-link.is-active {
-  background: var(--a-soft);
-  color: var(--a-text);
+  background: var(--a-tab);
+  color: var(--a-tab-text);
   font-weight: 600;
 }
 .adm-side-foot {
