@@ -80,7 +80,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ### 2026-12-24: Admin panel mein dark aur light theme
 - **Request:** Admin panel mein dark aur light theme ka option add karna.
-- **Kiya:** Top bar mein aur login page par chand / sooraj ka button lagaya. Us se poora admin (sidebar, forms, lists, popups, messages) dark ya light ho jata hai. Pasand usi browser mein yaad rehti hai. Shuru mein light hota hai. Public website aur us ke templates par koi asar nahi. Sath hi tablet size par top bar ke buttons sirf icons kar diye, kyunke wahan Log out screen se bahar ja raha tha.
+- **Kiya:** Top bar mein aur login page par chand / sooraj ka button lagaya. Us se poora admin (sidebar, forms, lists, popups, messages) dark ya light ho jata hai. Dark mode ka rang pehle black tha, Adnan ke kehne par Cosmic 3D template wala dark blue kar diya. Pasand usi browser mein yaad rehti hai. Shuru mein light hota hai. Public website aur us ke templates par koi asar nahi. Sath hi tablet size par top bar ke buttons sirf icons kar diye, kyunke wahan Log out screen se bahar ja raha tha.
 - **Files:** `src/admin/AdminApp.jsx` (`useAdminTheme`, `ThemeButton`), `src/admin/admin.css` (dark rang `[data-admin-theme="dark"]` mein).
 - **Branch:** `feature/admin-dark-mode` (abhi `main` mein merge nahi hui).
 - **Istemal:** Top bar mein **View site** ke sath wala chand dabayein to dark, sooraj dabayein to light. Admin mein naya rang chahiye ho to seedha hex na likhein, `admin.css` ke `--a-*` variables istemal karein taake dono themes theek rahein.
