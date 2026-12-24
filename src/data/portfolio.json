@@ -30,7 +30,7 @@
   },
   "about": {
     "title": "About",
-    "lead": "I find the problems before your users do.",
+    "lead": "I test the way real users think, report bugs clearly, and help teams release with confidence.",
     "body": "I'm a SQA Engineer with {years}+ years of hands-on experience. I write test plans, test scenarios and test cases, and run functional, regression, integration, smoke, UI/UX, API (Postman) and performance (JMeter) testing. I build Selenium WebDriver (Java) automation for regression suites and track defects end to end in Jira. I work closely with developers, designers and product owners in Agile teams, from requirement review to release sign-off.",
     "highlight": "{years}+ years"
   },
@@ -82,7 +82,6 @@
   "skillsSection": {
     "title": "Skills",
     "subtitle": "Tools and technologies I work with:",
-    "showGroups": true,
     "groupsTitle": "My testing toolkit"
   },
   "skills": [
@@ -155,10 +154,31 @@
       "items": [
         "Functional",
         "Regression",
-        "Integration",
         "Smoke",
+        "Sanity",
         "UI/UX",
-        "End-to-End"
+        "Cross-platform",
+        "End-to-End",
+        "API",
+        "Performance"
+      ]
+    },
+    {
+      "id": "automation-tools",
+      "icon": "automation",
+      "label": "Automation",
+      "items": [
+        "Selenium WebDriver",
+        "Java"
+      ]
+    },
+    {
+      "id": "api-performance",
+      "icon": "api",
+      "label": "API & performance",
+      "items": [
+        "Postman",
+        "JMeter"
       ]
     },
     {
@@ -167,19 +187,45 @@
       "label": "QA documentation",
       "items": [
         "Test Plans",
+        "Test Strategies",
+        "Test Scenarios",
         "Test Cases",
         "Bug Reports"
       ]
     },
     {
-      "id": "tools-process",
+      "id": "defect-tools",
       "icon": "bug",
-      "label": "Tools & process",
+      "label": "Defect & project tools",
       "items": [
         "Jira",
         "Confluence",
         "Trello",
-        "Agile / Scrum"
+        "Google Sheets"
+      ]
+    },
+    {
+      "id": "platforms",
+      "icon": "mobile",
+      "label": "Platforms",
+      "items": [
+        "Web",
+        "Desktop",
+        "Android",
+        "iOS",
+        "Tablet",
+        "Admin Panels"
+      ]
+    },
+    {
+      "id": "methodology",
+      "icon": "cycle",
+      "label": "Methodology",
+      "items": [
+        "Agile / Scrum",
+        "SDLC",
+        "STLC",
+        "Bug Life Cycle"
       ]
     }
   ],
