@@ -86,7 +86,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
   - Sidebar 3 groups mein hai: Design, Content, Settings. Har page ke title ke neeche aik line batati hai ke wahan kya hota hai.
   - Deploy status ab ghoomne wale loader icon ke sath aata hai. Password form ke khanon ke darmiyan jagah theek ki.
 - **Files:** `src/admin/AdminApp.jsx`, `src/admin/admin.css`, `src/admin/fields.jsx`, `src/admin/panels/Content.jsx`, `src/admin/panels/Design.jsx`, `public/icons/admin*`.
-- **Branch:** `feature/admin-premium-ui` (abhi `main` mein merge nahi hui).
+- **Branch:** `feature/admin-premium-ui`, Adnan ki ijazat se `main` mein merge hui.
 - **Istemal:** Sab kuch pehle ki tarah hi chalta hai, sirf look badla hai. Naya admin page add karna ho to `AdminApp.jsx` ke `PANEL_GROUPS` mein likhein aur icon `react-icons/fi` se hi lein. Rang `admin.css` ke shuru mein `--a-*` variables se badalte hain.
 
 ### 2026-12-24: Skills section chota kiya
