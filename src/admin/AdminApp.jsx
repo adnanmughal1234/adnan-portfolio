@@ -216,6 +216,19 @@ const Logo = ({ small }) => (
   </span>
 );
 
+/** Full-screen loader: while the session is checked and while the portfolio data opens. */
+const LoadingScreen = ({ label }) => (
+  <div className="adm-login">
+    <div className="adm-loader" role="status">
+      <span className="adm-loader-mark">
+        <span className="adm-loader-ring adm-spin" aria-hidden="true" />
+        <Logo />
+      </span>
+      <p>{label}</p>
+    </div>
+  </div>
+);
+
 /** Small status in the top bar: icon + text (icon only on phones). */
 const Status = ({ type, icon: StatusIcon, label, href }) => {
   const content = (
@@ -669,11 +682,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
   );
 
   if (!draft) {
-    return (
-      <div className="adm-login">
-        <p className="adm-hint">Loading your portfolio…</p>
-      </div>
-    );
+    return <LoadingScreen label="Loading your portfolio" />;
   }
 
   const current = PANELS.find((p) => p.id === panel);
@@ -927,7 +936,7 @@ export default function AdminApp({ gate, totp }) {
     setAuth(null);
   }, []);
 
-  if (auth === undefined) return <div className="adm-login" />;
+  if (auth === undefined) return <LoadingScreen label="Opening admin panel" />;
   if (!auth)
     return (
       <Login theme={theme} onTheme={setTheme} totp={totp} onLogin={(res) => setAuth({ mode: res.mode })} />

@@ -1029,6 +1029,38 @@ a.adm-pill:hover {
   border-radius: 7px;
   font-size: 0.72rem;
 }
+/* Loading screen: the logo inside a turning ring. It fades in late, so fast loads don't flash. */
+.adm-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  animation: adm-fade 0.25s ease-out 0.12s both;
+}
+.adm-loader-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+}
+.adm-loader-ring {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--a-line);
+  border-top-color: var(--a-primary);
+  border-radius: 50%;
+}
+.adm-loader p {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--a-text-2);
+}
+@keyframes adm-fade {
+  from {
+    opacity: 0;
+  }
+}
 .adm-peek {
   position: absolute;
   right: 0.4rem;

@@ -78,6 +78,13 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
+### 2026-12-24: Admin ki proper loading screen
+- **Request:** Login ke baad jo sada "Loading" text aata tha us ki jagah proper loading dikhana.
+- **Kiya:** Poori screen ka loader banaya: darmiyan mein "MA" logo, us ke gird ghoomta hua ring aur neeche chota sa text. Login ke baad data khulte waqt aur admin khulte waqt session check par yehi dikhta hai (pehle wahan khaali screen thi). Light, Blue aur Black teeno themes ke rang leta hai.
+- **Files:** `src/admin/AdminApp.jsx` (`LoadingScreen`), `src/admin/admin.css` (`.adm-loader`).
+- **Branch:** `feature/admin-loading-screen` (abhi `main` mein merge nahi hui).
+- **Istemal:** Khud chalta hai, kuch karne ki zaroorat nahi. Text badalna ho to `AdminApp.jsx` mein `LoadingScreen` ka `label` badlein.
+
 ### 2026-12-24: "Short name" field khatam ki
 - **Request:** Admin ke Profile & hero mein se Short name wali field hatana.
 - **Kiya:** Field aur us ka data dono hata diye. Terminal aur Code Editor templates ab poore naam ka aakhri lafz khud le lete hain (Muhammad Adnan se "Adnan"), is liye wahan kuch nahi badla.
