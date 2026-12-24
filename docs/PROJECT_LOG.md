@@ -82,7 +82,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 - **Request:** Admin ke Profile & hero mein se Short name wali field hatana.
 - **Kiya:** Field aur us ka data dono hata diye. Terminal aur Code Editor templates ab poore naam ka aakhri lafz khud le lete hain (Muhammad Adnan se "Adnan"), is liye wahan kuch nahi badla.
 - **Files:** `src/admin/panels/Content.jsx`, `src/data/portfolio.json`, `src/data/PortfolioContext.js` (`shortName`), `src/templates/layouts/Ide.jsx`, `src/templates/layouts/Terminal.jsx`.
-- **Branch:** `feature/remove-short-name` (abhi `main` mein merge nahi hui).
+- **Branch:** `feature/remove-short-name`, Adnan ki ijazat se `main` mein merge hui.
 - **Istemal:** Admin → **Profile & hero → Full name** badlein, baqi jagah naam khud badal jata hai.
 
 ### 2026-12-24: Admin panel ke 3 themes (Light, Blue, Black)
