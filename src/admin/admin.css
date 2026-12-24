@@ -41,7 +41,7 @@
   --a-backdrop: rgb(24 24 27 / 0.45);
   --a-star: #d97706;
   --a-star-bg: rgb(255 255 255 / 0.92);
-  --a-tab: #0f766e;
+  --a-tab: #18181b;
   --a-tab-text: #ffffff;
   color-scheme: light;
   font-family:
@@ -139,6 +139,7 @@
   --a-backdrop: rgb(0 0 0 / 0.65);
   --a-star: #fbbf24;
   --a-star-bg: rgb(24 24 27 / 0.88);
+  --a-tab: #0f766e;
   color-scheme: dark;
   scrollbar-color: #46464d #111113;
 }
