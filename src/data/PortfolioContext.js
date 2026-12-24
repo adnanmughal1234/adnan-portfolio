@@ -11,6 +11,13 @@ export const SECTION_ORDER = ["home", "about", "experience", "skills", "automati
 
 const identity = (src) => src;
 
+/** Last word of the full name ("Muhammad Adnan" -> "Adnan"), for the Terminal and Code Editor templates. */
+export const shortName = (name) =>
+  String(name || "")
+    .trim()
+    .split(/\s+/)
+    .pop();
+
 export const PortfolioProvider = ({ data, resolveAsset = identity, preview = false, children }) => {
   const value = useMemo(() => {
     const years = String(data.profile?.experienceYears ?? "");

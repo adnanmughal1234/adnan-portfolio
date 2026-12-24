@@ -1,5 +1,5 @@
 import React from "react";
-import { usePortfolio } from "../../data/PortfolioContext";
+import { shortName, usePortfolio } from "../../data/PortfolioContext";
 import useActiveSection from "../../hooks/useActiveSection";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
@@ -91,7 +91,7 @@ const Ide = () => {
         style={{ borderColor: "var(--c-border)", background: "rgb(var(--c-surface-rgb) / 0.6)" }}
       >
         <p className="t-muted px-5 py-3 text-[11px] font-semibold uppercase tracking-widest">Explorer</p>
-        <p className="px-3 pb-1 text-xs font-bold uppercase">▾ {profile.shortName}-portfolio</p>
+        <p className="px-3 pb-1 text-xs font-bold uppercase">▾ {shortName(profile.name) || "my"}-portfolio</p>
         <nav aria-label="Files">
           <ul>
             {navLinks.map(({ id }) => (

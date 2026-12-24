@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { usePortfolio } from "../../data/PortfolioContext";
+import { shortName, usePortfolio } from "../../data/PortfolioContext";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import Reveal from "../../components/ui/Reveal";
 import { useAutomation, useSkillGroups } from "../shared/qa";
@@ -50,7 +50,7 @@ const Cmd = ({ id, cmd, user, children }) => (
 const Terminal = ({ template }) => {
   const { data, fill, show, navLinks } = usePortfolio();
   const { profile, hero, about, skills, projects, contactSection, footer, socialLinks } = data;
-  const user = (profile.shortName || "me").toLowerCase().replace(/\s+/g, "");
+  const user = (shortName(profile.name) || "me").toLowerCase();
   const typed = useTyped(`${profile.name} — ${profile.role}`);
   const timeline = useTimeline();
   const automation = useAutomation();

@@ -24,13 +24,8 @@ const YEARS_HINT = "Tip: write {years} anywhere and it becomes your years of exp
 export const ProfilePanel = () => (
   <>
     <Card title="Basic info" description="Your name and role appear at the top of every template.">
+      <Text path={["profile", "name"]} label="Full name" />
       <Grid>
-        <Text path={["profile", "name"]} label="Full name" />
-        <Text
-          path={["profile", "shortName"]}
-          label="Short name"
-          hint="Used in the Terminal and Code Editor templates."
-        />
         <Text path={["profile", "role"]} label="Role / job title" placeholder="SQA Engineer" />
         <Text path={["profile", "experienceYears"]} label="Years of experience" type="number" />
         <Text path={["profile", "location"]} label="Location" placeholder="Lahore, Pakistan" />
