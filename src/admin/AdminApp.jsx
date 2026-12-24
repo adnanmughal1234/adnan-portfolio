@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   FiAlertCircle,
   FiArrowLeft,
@@ -19,9 +19,11 @@ import {
   FiLogOut,
   FiMail,
   FiMonitor,
+  FiMoon,
   FiRotateCcw,
   FiSliders,
   FiSmartphone,
+  FiSun,
   FiTablet,
   FiTerminal,
   FiUploadCloud,
@@ -49,6 +51,50 @@ import { DesignPanel, TemplatesPanel } from "./panels/Design";
 import "./admin.css";
 
 const DRAFT_KEY = "portfolio-admin-draft";
+const THEME_KEY = "portfolio-admin-theme";
+
+/** Light / dark look of the admin only (the website is not affected). Remembered in this browser. */
+function useAdminTheme() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
+  useLayoutEffect(() => {
+    document.documentElement.dataset.adminTheme = theme;
+    return () => {
+      delete document.documentElement.dataset.adminTheme;
+    };
+  }, [theme]);
+  const toggle = useCallback(() => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* storage is blocked: the choice lasts until the page is closed */
+    }
+  }, [theme]);
+  return [theme, toggle];
+}
+
+const ThemeButton = ({ theme, onToggle, className = "" }) => {
+  const label = theme === "dark" ? "Light mode" : "Dark mode";
+  const ThemeIcon = theme === "dark" ? FiSun : FiMoon;
+  return (
+    <button
+      type="button"
+      className={`adm-btn adm-btn-quiet ${className}`}
+      onClick={onToggle}
+      title={label}
+      aria-label={label}
+    >
+      <ThemeIcon aria-hidden="true" />
+    </button>
+  );
+};
 
 /** Sidebar groups. Every icon comes from the same outline set (Feather), so the panel looks consistent. */
 const PANEL_GROUPS = [
@@ -181,7 +227,7 @@ const Status = ({ type, icon: StatusIcon, label, href }) => {
 
 /* ---------------- Login ---------------- */
 
-const Login = ({ onLogin, totp }) => {
+const Login = ({ onLogin, totp, theme, onToggleTheme }) => {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [show, setShow] = useState(false);
@@ -205,6 +251,7 @@ const Login = ({ onLogin, totp }) => {
 
   return (
     <div className="adm-login">
+      <ThemeButton theme={theme} onToggle={onToggleTheme} className="adm-login-theme" />
       <form onSubmit={submit} className="adm-login-card">
         <Logo />
         <h1>Portfolio Admin</h1>
@@ -436,7 +483,7 @@ const Preview = ({ draft, assets, device, onDevice }) => {
 
 /* ---------------- Main shell ---------------- */
 
-const Editor = ({ mode: initialMode, onLogout }) => {
+const Editor = ({ mode: initialMode, onLogout, theme, onToggleTheme }) => {
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [mode, setMode] = useState(initialMode);
@@ -666,9 +713,13 @@ const Editor = ({ mode: initialMode, onLogout }) => {
               target="_blank"
               rel="noopener noreferrer"
               className="adm-btn adm-btn-quiet adm-hide-sm"
+              title="View site"
+              aria-label="View site"
             >
-              <FiExternalLink aria-hidden="true" /> View site
+              <FiExternalLink aria-hidden="true" />
+              <span className="adm-hide-sm">View site</span>
             </a>
+            <ThemeButton theme={theme} onToggle={onToggleTheme} />
             <span className="adm-divider adm-hide-sm" aria-hidden="true" />
             {dirty && (
               <button
@@ -829,6 +880,7 @@ const Editor = ({ mode: initialMode, onLogout }) => {
 };
 
 export default function AdminApp({ gate, totp }) {
+  const [theme, toggleTheme] = useAdminTheme();
   const [auth, setAuth] = useState(undefined); // undefined = checking, null = logged out
 
   useEffect(() => loadFonts(["Inter"]), []);
@@ -855,6 +907,14 @@ export default function AdminApp({ gate, totp }) {
   }, []);
 
   if (auth === undefined) return <div className="adm-login" />;
-  if (!auth) return <Login totp={totp} onLogin={(res) => setAuth({ mode: res.mode })} />;
-  return <Editor mode={auth.mode} onLogout={logout} />;
+  if (!auth)
+    return (
+      <Login
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        totp={totp}
+        onLogin={(res) => setAuth({ mode: res.mode })}
+      />
+    );
+  return <Editor theme={theme} onToggleTheme={toggleTheme} mode={auth.mode} onLogout={logout} />;
 }
