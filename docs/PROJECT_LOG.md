@@ -82,7 +82,7 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 - **Request:** Skills section mein bohat zyada data aur bohat baray cards lag rahe the. Phir kaha ke toolkit thora sa wapas aaye, sirf zaroori cheezein jo upar cards mein nahi hain, aur section lamba na ho.
 - **Kiya:** Skill cards chote kiye: computer par 6 aur mobile par 3 ek qatar mein. "My testing toolkit" ke 7 baray cards ki jagah ab ek patli patti hai jis mein 3 groups hain: Testing types, QA documentation, Tools & process. Jo cheezein cards ya Automation section mein pehle se hain (Java, API, Performance, Android, iOS, Postman, JMeter, Selenium) wo toolkit se nikaal di hain.
 - **Files:** `src/data/portfolio.json` (`skillGroups`, `skillsSection.showGroups`), `src/components/sections/Skills.jsx`, `src/components/cards/SkillCard.jsx`, `src/templates/shared/qa.jsx`, `src/templates/layouts/*`, `src/templates/templates.css`, `src/index.css`, `src/admin/panels/Content.jsx`.
-- **Branch:** `feature/compact-skills`.
+- **Branch:** `feature/compact-skills`, Adnan ki ijazat se `main` mein merge.
 - **Istemal:** Admin → **Skills → Skill groups** se cheezein add ya kam karein. Patti poori hide karni ho to **Show skill groups on the site** off karein, data save rehta hai. 3 chote groups sab se achay lagte hain.
 
 ### 2026-12-24: Navbar se Automation link hide kiya
