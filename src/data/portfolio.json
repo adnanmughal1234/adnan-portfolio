@@ -82,6 +82,7 @@
   "skillsSection": {
     "title": "Skills",
     "subtitle": "Tools and technologies I work with:",
+    "showGroups": false,
     "groupsTitle": "My testing toolkit"
   },
   "skills": [

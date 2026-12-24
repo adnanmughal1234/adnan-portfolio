@@ -209,7 +209,8 @@ export const SkillsPanel = () => (
         </Grid>
       )}
     />
-    <Card title="Skill groups title">
+    <Card title="Skill groups section">
+      <SkillGroupsToggle />
       <Text path={["skillsSection", "groupsTitle"]} label="Heading above the groups" />
     </Card>
     <ListEditor
@@ -229,6 +230,19 @@ export const SkillsPanel = () => (
     />
   </>
 );
+
+/** Shows or hides the skill groups on the site; the data is kept either way. */
+const SkillGroupsToggle = () => {
+  const [shown, setShown] = useField(["skillsSection", "showGroups"]);
+  return (
+    <Toggle
+      label="Show skill groups on the site"
+      hint="Off keeps the Skills section short. Your groups stay saved here."
+      checked={shown !== false}
+      onChange={setShown}
+    />
+  );
+};
 
 export const AutomationPanel = () => (
   <>

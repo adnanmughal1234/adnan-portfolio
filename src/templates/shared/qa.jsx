@@ -21,7 +21,9 @@ export const useAutomation = () => {
 /** Skills grouped by category, e.g. "Testing types: Functional, Regression…". */
 export const useSkillGroups = () => {
   const { skillGroups = [], skillsSection } = usePortfolio().data;
-  return { title: skillsSection.groupsTitle || "", groups: skillGroups.filter((g) => g.items?.length) };
+  // `showGroups: false` hides the groups but keeps their data for later.
+  const groups = skillsSection.showGroups === false ? [] : skillGroups.filter((g) => g.items?.length);
+  return { title: skillsSection.groupsTitle || "", groups };
 };
 
 export const AutomationCards = ({ cardClassName = "p-6", className = "" }) => {

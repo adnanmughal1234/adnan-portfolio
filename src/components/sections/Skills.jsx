@@ -11,9 +11,9 @@ const Skills = () => {
   const { skills, skillsSection } = usePortfolio().data;
   const { title: groupsTitle, groups } = useSkillGroups();
   return (
-    <Section id="skills" containerClassName="flex min-h-screen flex-col justify-center py-24">
+    <Section id="skills" containerClassName="py-20">
       <SectionHeading title={skillsSection.title} subtitle={skillsSection.subtitle} />
-      <ul className="grid grid-cols-2 gap-4 pt-10 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+      <ul className="grid grid-cols-3 gap-3 pt-8 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
         {skills.map((skill, i) => (
           <SkillCard key={skill.id || skill.label} skill={skill} index={i} />
         ))}

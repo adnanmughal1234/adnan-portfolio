@@ -5,17 +5,17 @@ import { usePortfolio } from "../../data/PortfolioContext";
 const SkillCard = ({ skill, index }) => {
   const { asset } = usePortfolio();
   return (
-    <Reveal as="li" index={index} className="card group py-6 text-center">
+    <Reveal as="li" index={index} className="card group px-2 py-4 text-center">
       <img
         src={asset(skill.icon)}
         alt=""
-        width="80"
-        height="80"
+        width="48"
+        height="48"
         loading="lazy"
         decoding="async"
-        className="mx-auto h-14 w-14 object-contain transition-transform duration-300 ease-out group-hover:scale-110 sm:h-20 sm:w-20"
+        className="mx-auto h-10 w-10 object-contain transition-transform duration-300 ease-out group-hover:scale-110 sm:h-12 sm:w-12"
       />
-      <p className="mt-4 px-2 text-sm font-medium text-white sm:text-base">{skill.label}</p>
+      <p className="mt-3 text-xs font-medium leading-snug text-white sm:text-sm">{skill.label}</p>
     </Reveal>
   );
 };
