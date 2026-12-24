@@ -35,6 +35,7 @@ import { loadFonts } from "../templates/theme";
 import { api, setGate } from "./api";
 import { setFavicon } from "../favicon";
 import { AdminContext, EyeButton } from "./fields";
+import { isAdminTheme, nextAdminTheme } from "./themes";
 import { deepEqual, setIn } from "./utils";
 import {
   AboutPanel,
@@ -47,17 +48,19 @@ import {
   SkillsPanel,
   SocialPanel,
 } from "./panels/Content";
+import { AppearancePanel } from "./panels/Appearance";
 import { DesignPanel, TemplatesPanel } from "./panels/Design";
 import "./admin.css";
 
 const DRAFT_KEY = "portfolio-admin-draft";
 const THEME_KEY = "portfolio-admin-theme";
 
-/** Light / dark look of the admin only (the website is not affected). Remembered in this browser. */
+/** Look of the admin only (the website is not affected). Remembered in this browser. */
 function useAdminTheme() {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light";
+      const saved = localStorage.getItem(THEME_KEY);
+      return isAdminTheme(saved) ? saved : "light";
     } catch {
       return "light";
     }
@@ -68,26 +71,27 @@ function useAdminTheme() {
       delete document.documentElement.dataset.adminTheme;
     };
   }, [theme]);
-  const toggle = useCallback(() => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
+  const choose = useCallback((id) => {
+    setTheme(id);
     try {
-      localStorage.setItem(THEME_KEY, next);
+      localStorage.setItem(THEME_KEY, id);
     } catch {
       /* storage is blocked: the choice lasts until the page is closed */
     }
-  }, [theme]);
-  return [theme, toggle];
+  }, []);
+  return [theme, choose];
 }
 
-const ThemeButton = ({ theme, onToggle, className = "" }) => {
-  const label = theme === "dark" ? "Light mode" : "Dark mode";
-  const ThemeIcon = theme === "dark" ? FiSun : FiMoon;
+/** Quick button: each press moves to the next theme. */
+const ThemeButton = ({ theme, onTheme, className = "" }) => {
+  const next = nextAdminTheme(theme);
+  const label = `Switch to ${next.label.toLowerCase()} theme`;
+  const ThemeIcon = theme === "light" ? FiSun : FiMoon;
   return (
     <button
       type="button"
       className={`adm-btn adm-btn-quiet ${className}`}
-      onClick={onToggle}
+      onClick={() => onTheme(next.id)}
       title={label}
       aria-label={label}
     >
@@ -188,6 +192,13 @@ const PANEL_GROUPS = [
         Icon: FiSliders,
         Component: SettingsPanel,
       },
+      {
+        id: "appearance",
+        label: "Admin theme",
+        hint: "How this admin panel looks to you.",
+        Icon: FiMoon,
+        Component: AppearancePanel,
+      },
     ],
   },
 ];
@@ -227,7 +238,7 @@ const Status = ({ type, icon: StatusIcon, label, href }) => {
 
 /* ---------------- Login ---------------- */
 
-const Login = ({ onLogin, totp, theme, onToggleTheme }) => {
+const Login = ({ onLogin, totp, theme, onTheme }) => {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [show, setShow] = useState(false);
@@ -251,7 +262,7 @@ const Login = ({ onLogin, totp, theme, onToggleTheme }) => {
 
   return (
     <div className="adm-login">
-      <ThemeButton theme={theme} onToggle={onToggleTheme} className="adm-login-theme" />
+      <ThemeButton theme={theme} onTheme={onTheme} className="adm-login-theme" />
       <form onSubmit={submit} className="adm-login-card">
         <Logo />
         <h1>Portfolio Admin</h1>
@@ -483,7 +494,7 @@ const Preview = ({ draft, assets, device, onDevice }) => {
 
 /* ---------------- Main shell ---------------- */
 
-const Editor = ({ mode: initialMode, onLogout, theme, onToggleTheme }) => {
+const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
   const [mode, setMode] = useState(initialMode);
@@ -643,8 +654,18 @@ const Editor = ({ mode: initialMode, onLogout, theme, onToggleTheme }) => {
   };
 
   const ctx = useMemo(
-    () => ({ draft, update, addUpload, resolveAsset, notify, confirm, replaceDraft: setDraft }),
-    [draft, update, addUpload, resolveAsset, notify, confirm],
+    () => ({
+      draft,
+      update,
+      addUpload,
+      resolveAsset,
+      notify,
+      confirm,
+      replaceDraft: setDraft,
+      theme,
+      onTheme,
+    }),
+    [draft, update, addUpload, resolveAsset, notify, confirm, theme, onTheme],
   );
 
   if (!draft) {
@@ -719,7 +740,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onToggleTheme }) => {
               <FiExternalLink aria-hidden="true" />
               <span className="adm-hide-sm">View site</span>
             </a>
-            <ThemeButton theme={theme} onToggle={onToggleTheme} />
+            <ThemeButton theme={theme} onTheme={onTheme} />
             <span className="adm-divider adm-hide-sm" aria-hidden="true" />
             {dirty && (
               <button
@@ -880,7 +901,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onToggleTheme }) => {
 };
 
 export default function AdminApp({ gate, totp }) {
-  const [theme, toggleTheme] = useAdminTheme();
+  const [theme, setTheme] = useAdminTheme();
   const [auth, setAuth] = useState(undefined); // undefined = checking, null = logged out
 
   useEffect(() => loadFonts(["Inter"]), []);
@@ -909,12 +930,7 @@ export default function AdminApp({ gate, totp }) {
   if (auth === undefined) return <div className="adm-login" />;
   if (!auth)
     return (
-      <Login
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        totp={totp}
-        onLogin={(res) => setAuth({ mode: res.mode })}
-      />
+      <Login theme={theme} onTheme={setTheme} totp={totp} onLogin={(res) => setAuth({ mode: res.mode })} />
     );
-  return <Editor theme={theme} onToggleTheme={toggleTheme} mode={auth.mode} onLogout={logout} />;
+  return <Editor theme={theme} onTheme={setTheme} mode={auth.mode} onLogout={logout} />;
 }

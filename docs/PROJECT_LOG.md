@@ -78,12 +78,12 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
-### 2026-12-24: Admin panel mein dark aur light theme
-- **Request:** Admin panel mein dark aur light theme ka option add karna.
-- **Kiya:** Top bar mein aur login page par chand / sooraj ka button lagaya. Us se poora admin (sidebar, forms, lists, popups, messages) dark ya light ho jata hai. Dark mode ka rang pehle black tha, Adnan ke kehne par Cosmic 3D template wala dark blue kar diya. Pasand usi browser mein yaad rehti hai. Shuru mein light hota hai. Public website aur us ke templates par koi asar nahi. Sath hi tablet size par top bar ke buttons sirf icons kar diye, kyunke wahan Log out screen se bahar ja raha tha.
-- **Files:** `src/admin/AdminApp.jsx` (`useAdminTheme`, `ThemeButton`), `src/admin/admin.css` (dark rang `[data-admin-theme="dark"]` mein).
+### 2026-12-24: Admin panel ke 3 themes (Light, Blue, Black)
+- **Request:** Admin panel mein dark aur light theme ka option. Phir dark blue rang (Cosmic 3D template wala), aur aakhir mein settings mein teeno options: Black, Blue aur Light.
+- **Kiya:** Sidebar ke Settings group mein naya page **Admin theme** hai jahan teeno themes choti tasveer ke sath nazar aate hain. Theme foran lagta hai, Publish ki zaroorat nahi, aur pasand usi browser mein yaad rehti hai. Shuru mein Light hota hai. Public website aur us ke templates par koi asar nahi. Sath hi tablet size par top bar ke buttons sirf icons kar diye, kyunke wahan Log out screen se bahar ja raha tha.
+- **Files:** `src/admin/themes.js` (themes ki list), `src/admin/panels/Appearance.jsx`, `src/admin/AdminApp.jsx`, `src/admin/admin.css` (rang `[data-admin-theme="blue"]` aur `[data-admin-theme="black"]` mein).
 - **Branch:** `feature/admin-dark-mode` (abhi `main` mein merge nahi hui).
-- **Istemal:** Top bar mein **View site** ke sath wala chand dabayein to dark, sooraj dabayein to light. Admin mein naya rang chahiye ho to seedha hex na likhein, `admin.css` ke `--a-*` variables istemal karein taake dono themes theek rahein.
+- **Istemal:** Admin → **Settings → Admin theme** se chunein. Top bar aur login page ka chand / sooraj wala button bhi bari bari Light, Blue, Black karta hai. Admin mein naya rang chahiye ho to seedha hex na likhein, `admin.css` ke `--a-*` variables istemal karein taake teeno themes theek rahein.
 
 ### 2026-12-24: Admin panel ka professional look
 - **Request:** Admin panel ke emoji icons achay nahi lag rahe the aur panel AI ka banaya hua lagta tha. Isay premium aur professional banana.

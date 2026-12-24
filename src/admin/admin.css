@@ -56,8 +56,9 @@
   letter-spacing: normal;
 }
 
-/* Dark theme, in the navy of the Cosmic 3D template: AdminApp sets data-admin-theme on <html>. Only the admin reads it, never the website. */
-[data-admin-theme="dark"] :is(.adm-shell, .adm-login, .adm-modal, .adm-toasts) {
+/* Admin themes: AdminApp sets data-admin-theme on <html>. Only the admin reads it, never the website.
+   Light is the default above. Blue uses the navy of the Cosmic 3D template. */
+[data-admin-theme="blue"] :is(.adm-shell, .adm-login, .adm-modal, .adm-toasts) {
   --a-bg: #0b1220;
   --a-panel: #111a2c;
   --a-text: #f1f5f9;
@@ -97,6 +98,46 @@
   --a-accent-fill: #0e7490;
   color-scheme: dark;
   scrollbar-color: #3a4a68 #0b1220;
+}
+[data-admin-theme="black"] :is(.adm-shell, .adm-login, .adm-modal, .adm-toasts) {
+  --a-bg: #111113;
+  --a-panel: #18181b;
+  --a-text: #f4f4f5;
+  --a-soft: #27272a;
+  --a-muted: #a1a1aa;
+  --a-border: #2a2a2e;
+  --a-primary: #5ec7bb;
+  --a-primary-soft: #17302e;
+  --a-danger: #f87171;
+  --a-ok: #4ade80;
+  --a-warn: #fbbf24;
+  --a-text-2: #d4d4d8;
+  --a-icon: #8b8b95;
+  --a-field: #111113;
+  --a-raised: #3f3f46;
+  --a-inset: #141416;
+  --a-stage: #0c0c0e;
+  --a-line: #3a3a40;
+  --a-line-strong: #5c5c66;
+  --a-on-ink: #18181b;
+  --a-ink-hover: #d4d4d8;
+  --a-disabled: #27272a;
+  --a-disabled-text: #7d7d87;
+  --a-primary-soft-hover: #1d3d3a;
+  --a-ring: rgb(94 199 187 / 0.2);
+  --a-switch-off: #46464d;
+  --a-danger-soft: #3a1a1c;
+  --a-danger-text: #fca5a5;
+  --a-warn-soft: #33260f;
+  --a-warn-text: #fcd34d;
+  --a-info-text: #a5e0d8;
+  --a-code: rgb(255 255 255 / 0.1);
+  --a-toast: #303035;
+  --a-backdrop: rgb(0 0 0 / 0.65);
+  --a-star: #fbbf24;
+  --a-star-bg: rgb(24 24 27 / 0.88);
+  color-scheme: dark;
+  scrollbar-color: #46464d #111113;
 }
 
 /* ---------- Layout ---------- */
@@ -1133,4 +1174,64 @@ a.adm-pill:hover {
   background: var(--a-primary-soft);
   color: var(--a-primary);
   border-color: transparent;
+}
+
+/* ---------- Admin theme picker ---------- */
+.adm-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.85rem;
+}
+.adm-theme {
+  overflow: hidden;
+  border: 1px solid var(--a-line);
+  border-radius: 10px;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.adm-theme:hover {
+  border-color: var(--a-line-strong);
+}
+.adm-theme[aria-checked="true"] {
+  border-color: var(--a-primary);
+  box-shadow: 0 0 0 1px var(--a-primary);
+}
+.adm-theme-art {
+  display: flex;
+  height: 84px;
+  border-bottom: 1px solid var(--a-border);
+}
+.adm-theme-art > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 32%;
+  padding: 12px 9px;
+}
+.adm-theme-art > span:last-child {
+  flex: 1;
+  padding: 12px;
+}
+.adm-theme-art i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+}
+.adm-theme-art b {
+  display: block;
+  height: 100%;
+  border: 1px solid;
+  border-radius: 6px;
+}
+.adm-theme-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.adm-theme-name svg {
+  color: var(--a-primary);
 }
