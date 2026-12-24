@@ -5,45 +5,34 @@ import SectionHeading from "../ui/SectionHeading";
 import SkillCard from "../cards/SkillCard";
 import Reveal from "../ui/Reveal";
 import Icon from "../ui/Icon";
-import { groupSpan, useSkillGroups } from "../../templates/shared/qa";
+import { useSkillGroups } from "../../templates/shared/qa";
 
 const Skills = () => {
   const { skills, skillsSection } = usePortfolio().data;
   const { title: groupsTitle, groups } = useSkillGroups();
   return (
-    <Section id="skills" containerClassName="py-20">
+    <Section id="skills" containerClassName="py-14 sm:py-20">
       <SectionHeading title={skillsSection.title} subtitle={skillsSection.subtitle} />
-      <ul className="grid grid-cols-3 gap-3 pt-8 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+      <ul className="grid grid-cols-3 gap-2 pt-6 sm:grid-cols-4 sm:gap-4 sm:pt-8 lg:grid-cols-6">
         {skills.map((skill, i) => (
           <SkillCard key={skill.id || skill.label} skill={skill} index={i} />
         ))}
       </ul>
       {groups.length > 0 && (
         <>
-          <h3 className="mt-16 text-2xl font-semibold text-white">{groupsTitle}</h3>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-6">
+          <h3 className="mt-8 text-lg font-semibold text-white">{groupsTitle}</h3>
+          <ul className="card tool-panel mt-3 grid gap-x-6 gap-y-4 p-5 sm:grid-cols-3">
             {groups.map((group, i) => (
-              <Reveal
-                as="li"
-                key={group.id || i}
-                index={i}
-                className={`card tool-card p-6 ${i === 0 ? "is-main" : ""} ${groupSpan(i, groups.length)}`}
-              >
-                <div className="flex items-center gap-4">
-                  {group.icon && (
-                    <span className="tool-icon">
-                      <Icon name={group.icon} size={24} />
-                    </span>
-                  )}
-                  <h4 className="text-lg font-semibold leading-tight text-white">{group.label}</h4>
+              <Reveal as="li" key={group.id || i} index={i} className="flex items-start gap-3">
+                {group.icon && (
+                  <span className="tool-icon">
+                    <Icon name={group.icon} size={18} />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold leading-tight text-white">{group.label}</h4>
+                  <p className="mt-1 text-sm leading-snug text-slate-300">{group.items.join(", ")}</p>
                 </div>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {group.items.map((item) => (
-                    <li key={item} className="tool-chip">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
               </Reveal>
             ))}
           </ul>

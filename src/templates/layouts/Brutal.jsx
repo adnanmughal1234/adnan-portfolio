@@ -214,7 +214,7 @@ const Brutal = () => {
                   </Reveal>
                 ))}
               </ul>
-              <SkillGroups className="t-card mt-10 p-8" />
+              <SkillGroups className="mt-8" />
             </div>
           </section>
         )}

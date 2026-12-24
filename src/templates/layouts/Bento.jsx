@@ -152,7 +152,7 @@ const Bento = () => {
                   </ul>
                 ))}
               </div>
-              <SkillGroups className="mt-10" />
+              <SkillGroups className="mt-6" />
             </Tile>
           </section>
         )}

@@ -82,7 +82,7 @@
   "skillsSection": {
     "title": "Skills",
     "subtitle": "Tools and technologies I work with:",
-    "showGroups": false,
+    "showGroups": true,
     "groupsTitle": "My testing toolkit"
   },
   "skills": [
@@ -157,30 +157,8 @@
         "Regression",
         "Integration",
         "Smoke",
-        "Sanity",
         "UI/UX",
-        "Cross-platform",
-        "End-to-End",
-        "API",
-        "Performance"
-      ]
-    },
-    {
-      "id": "automation-tools",
-      "icon": "automation",
-      "label": "Automation",
-      "items": [
-        "Selenium WebDriver",
-        "Java"
-      ]
-    },
-    {
-      "id": "api-performance",
-      "icon": "api",
-      "label": "API & performance",
-      "items": [
-        "Postman",
-        "JMeter"
+        "End-to-End"
       ]
     },
     {
@@ -189,45 +167,19 @@
       "label": "QA documentation",
       "items": [
         "Test Plans",
-        "Test Strategies",
-        "Test Scenarios",
         "Test Cases",
         "Bug Reports"
       ]
     },
     {
-      "id": "defect-tools",
+      "id": "tools-process",
       "icon": "bug",
-      "label": "Defect & project tools",
+      "label": "Tools & process",
       "items": [
         "Jira",
         "Confluence",
         "Trello",
-        "Google Sheets"
-      ]
-    },
-    {
-      "id": "platforms",
-      "icon": "mobile",
-      "label": "Platforms",
-      "items": [
-        "Web",
-        "Desktop",
-        "Android",
-        "iOS",
-        "Tablet",
-        "Admin Panels"
-      ]
-    },
-    {
-      "id": "methodology",
-      "icon": "cycle",
-      "label": "Methodology",
-      "items": [
-        "Agile / Scrum",
-        "SDLC",
-        "STLC",
-        "Bug Life Cycle"
+        "Agile / Scrum"
       ]
     }
   ],

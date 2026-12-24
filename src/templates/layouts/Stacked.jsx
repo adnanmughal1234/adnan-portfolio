@@ -235,28 +235,28 @@ const Skills = ({ variant }) => {
             ))}
           </Reveal>
         ) : (
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
             {skills.map((s, i) => (
               <Reveal
                 as="li"
                 key={s.id || s.label}
                 index={i}
-                className="t-card t-card-hover flex flex-col items-center px-2 py-4 text-center"
+                className="t-card t-card-hover flex flex-col items-center px-2 py-3 text-center sm:py-4"
               >
                 {s.icon && (
                   <img
                     src={asset(s.icon)}
                     alt=""
-                    className="h-10 w-10 object-contain sm:h-12 sm:w-12"
+                    className="h-8 w-8 object-contain sm:h-12 sm:w-12"
                     loading="lazy"
                   />
                 )}
-                <span className="mt-3 text-xs font-semibold leading-snug sm:text-sm">{s.label}</span>
+                <span className="mt-2 text-xs font-semibold leading-snug sm:mt-3 sm:text-sm">{s.label}</span>
               </Reveal>
             ))}
           </ul>
         )}
-        <SkillGroups className="mt-14" />
+        <SkillGroups className="mt-8" />
       </div>
     </section>
   );

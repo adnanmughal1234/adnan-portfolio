@@ -161,7 +161,7 @@ const Sidebar = () => {
                   </li>
                 ))}
               </Reveal>
-              <SkillGroups className="mt-10" wide={false} />
+              <SkillGroups className="mt-8" wide={false} />
             </Block>
           )}
 

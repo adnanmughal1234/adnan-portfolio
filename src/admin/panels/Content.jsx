@@ -216,7 +216,7 @@ export const SkillsPanel = () => (
     <ListEditor
       path={["skillGroups"]}
       title="Skill groups"
-      description="Skills by category, shown as cards. The first group gets the big full-width card."
+      description="Skills by category, shown as one slim row under the skill cards. Three short groups look best."
       itemLabel={(g) => g.label}
       newItem={() => ({ id: uid("group"), icon: "testing", label: "New group", items: [] })}
       addLabel="Add group"
@@ -237,7 +237,7 @@ const SkillGroupsToggle = () => {
   return (
     <Toggle
       label="Show skill groups on the site"
-      hint="Off keeps the Skills section short. Your groups stay saved here."
+      hint="A slim row under the skill cards. If you turn it off, your groups stay saved here."
       checked={shown !== false}
       onChange={setShown}
     />
