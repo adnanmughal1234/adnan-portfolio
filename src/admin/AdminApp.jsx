@@ -35,6 +35,7 @@ import { loadFonts } from "../templates/theme";
 import { api, setGate } from "./api";
 import { setFavicon } from "../favicon";
 import { AdminContext, EyeButton } from "./fields";
+import { Logo, OpeningScreen, PanelSkeleton } from "./Loading";
 import { isAdminTheme, nextAdminTheme } from "./themes";
 import { deepEqual, setIn } from "./utils";
 import {
@@ -209,25 +210,6 @@ const DEVICES = [
   { id: "tablet", label: "Tablet", Icon: FiTablet, width: 820 },
   { id: "mobile", label: "Mobile", Icon: FiSmartphone, width: 390 },
 ];
-
-const Logo = ({ small }) => (
-  <span className={`adm-logo ${small ? "is-sm" : ""}`} aria-hidden="true">
-    MA
-  </span>
-);
-
-/** Full-screen loader: while the session is checked and while the portfolio data opens. */
-const LoadingScreen = ({ label }) => (
-  <div className="adm-login">
-    <div className="adm-loader" role="status">
-      <span className="adm-loader-mark">
-        <span className="adm-loader-ring adm-spin" aria-hidden="true" />
-        <Logo />
-      </span>
-      <p>{label}</p>
-    </div>
-  </div>
-);
 
 /** Small status in the top bar: icon + text (icon only on phones). */
 const Status = ({ type, icon: StatusIcon, label, href }) => {
@@ -518,6 +500,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
   const [panel, setPanel] = useState("templates");
   const [device, setDevice] = useState("desktop");
   const [showPreview, setShowPreview] = useState(() => window.matchMedia("(min-width: 1101px)").matches);
+  const [skeleton, setSkeleton] = useState(true); // on top until it has faded into the panel
   const [toasts, setToasts] = useState([]);
   const [confirmState, setConfirmState] = useState(null);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -681,8 +664,10 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
     [draft, update, addUpload, resolveAsset, notify, confirm, theme, onTheme],
   );
 
+  const hideSkeleton = useCallback(() => setSkeleton(false), []);
+
   if (!draft) {
-    return <LoadingScreen label="Loading your portfolio" />;
+    return <PanelSkeleton preview={showPreview} />;
   }
 
   const current = PANELS.find((p) => p.id === panel);
@@ -691,6 +676,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
 
   return (
     <AdminContext.Provider value={ctx}>
+      {skeleton && <PanelSkeleton preview={showPreview} onGone={hideSkeleton} />}
       <div className={`adm-shell ${showPreview ? "" : "no-preview"}`}>
         <header className="adm-top">
           <div className="flex items-center gap-2">
@@ -936,7 +922,7 @@ export default function AdminApp({ gate, totp }) {
     setAuth(null);
   }, []);
 
-  if (auth === undefined) return <LoadingScreen label="Opening admin panel" />;
+  if (auth === undefined) return <OpeningScreen />;
   if (!auth)
     return (
       <Login theme={theme} onTheme={setTheme} totp={totp} onLogin={(res) => setAuth({ mode: res.mode })} />

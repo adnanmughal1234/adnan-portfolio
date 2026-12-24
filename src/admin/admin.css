@@ -43,6 +43,9 @@
   --a-star-bg: rgb(255 255 255 / 0.92);
   --a-tab: #18181b;
   --a-tab-text: #ffffff;
+  --a-bone: #e6e6ea;
+  --a-bone-soft: #efeff2;
+  --a-sheen: #f8f8fa;
   color-scheme: light;
   font-family:
     Inter,
@@ -99,6 +102,9 @@
   --a-star-bg: rgb(17 26 44 / 0.88);
   --a-accent-fill: #0e7490;
   --a-tab: #2563eb;
+  --a-bone: #22304a;
+  --a-bone-soft: #192438;
+  --a-sheen: #33466a;
   color-scheme: dark;
   scrollbar-color: #3a4a68 #0b1220;
 }
@@ -140,6 +146,9 @@
   --a-star: #fbbf24;
   --a-star-bg: rgb(24 24 27 / 0.88);
   --a-tab: #0f766e;
+  --a-bone: #2c2c30;
+  --a-bone-soft: #212124;
+  --a-sheen: #414147;
   color-scheme: dark;
   scrollbar-color: #46464d #111113;
 }
@@ -1029,38 +1038,6 @@ a.adm-pill:hover {
   border-radius: 7px;
   font-size: 0.72rem;
 }
-/* Loading screen: the logo inside a turning ring. It fades in late, so fast loads don't flash. */
-.adm-loader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.25rem;
-  animation: adm-fade 0.25s ease-out 0.12s both;
-}
-.adm-loader-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-}
-.adm-loader-ring {
-  position: absolute;
-  inset: 0;
-  border: 3px solid var(--a-line);
-  border-top-color: var(--a-primary);
-  border-radius: 50%;
-}
-.adm-loader p {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--a-text-2);
-}
-@keyframes adm-fade {
-  from {
-    opacity: 0;
-  }
-}
 .adm-peek {
   position: absolute;
   right: 0.4rem;
@@ -1270,4 +1247,135 @@ a.adm-pill:hover {
 }
 .adm-theme-name svg {
   color: var(--a-primary);
+}
+
+/* ---------- Loading: outline of the panel, with one light passing over all of it ---------- */
+/* When the data is here, the outline stays on top of the real panel and fades away. */
+.adm-skel.is-leaving {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  animation: adm-leave 0.45s ease-out forwards;
+}
+@keyframes adm-leave {
+  to {
+    opacity: 0;
+  }
+}
+.adm-bone {
+  --bone: var(--a-bone);
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  border-radius: 6px;
+  /* "fixed" lines the light up across every piece, so it reads as one sweep. */
+  background: linear-gradient(105deg, var(--bone) 42%, var(--a-sheen) 50%, var(--bone) 58%) fixed;
+  background-size: 250vw 100vh;
+  animation: adm-sheen 1.9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.adm-bone.is-soft {
+  --bone: var(--a-bone-soft);
+}
+@keyframes adm-sheen {
+  from {
+    background-position: 125vw 0;
+  }
+  to {
+    background-position: -125vw 0;
+  }
+}
+.adm-topline {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  overflow: hidden;
+}
+.adm-topline::after {
+  content: "";
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--a-primary), transparent);
+  animation: adm-topline 1.4s ease-in-out infinite;
+}
+@keyframes adm-topline {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+.adm-skel .adm-side,
+.adm-skel .adm-main {
+  overflow: hidden;
+}
+.adm-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.adm-skel-group {
+  margin: 0.2rem 0.7rem 0.55rem;
+}
+.adm-skel-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 37px;
+  padding: 0 0.7rem;
+}
+.adm-skel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+}
+.adm-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  padding: 1.25rem;
+}
+.adm-skel-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.adm-skel-site {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.7rem;
+  position: relative;
+  padding: 0 9%;
+}
+.adm-skel-nav {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.adm-skel-gap {
+  margin-top: 0.6rem;
+}
+.adm-skel-preview {
+  background: var(--a-bg);
+}
+@media (max-width: 1100px) {
+  .adm-skel-preview {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-bone,
+  .adm-topline::after {
+    animation: none;
+  }
+  .adm-skel.is-leaving {
+    display: none;
+  }
 }
