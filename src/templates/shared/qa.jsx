@@ -18,6 +18,20 @@ export const useAutomation = () => {
   return { title, subtitle, items, processTitle, process };
 };
 
+/** Columns that keep the rows as even as possible, e.g. 10 items with room for 6 become 5 + 5. */
+const evenColumns = (count, max) => Math.ceil(count / Math.ceil(count / max)) || 1;
+
+/** Column counts for `.skill-grid` (index.css) on phones, tablets and computers. */
+export const skillGridStyle = (count) => ({
+  // Two columns on phones when three would leave one card alone in the last row.
+  "--cols": count % 3 === 1 && count % 2 === 0 ? 2 : evenColumns(count, 3),
+  "--cols-sm": evenColumns(count, 5),
+  "--cols-lg": evenColumns(count, 6),
+});
+
+const GROUP_COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" };
+export const groupColumns = (count) => GROUP_COLUMNS[evenColumns(count, 3)];
+
 /** Skills grouped by category, e.g. "Testing types: Functional, Regression…". */
 export const useSkillGroups = () => {
   const { skillGroups = [], skillsSection } = usePortfolio().data;
@@ -86,7 +100,7 @@ export const SkillGroups = ({ className = "", wide = true }) => {
   return (
     <div className={className}>
       {title && <h3 className="mb-3 text-lg font-bold">{title}</h3>}
-      <ul className={`t-tool-panel grid gap-x-6 gap-y-4 ${wide ? "sm:grid-cols-3" : ""}`}>
+      <ul className={`t-tool-panel grid gap-x-6 gap-y-4 ${wide ? groupColumns(groups.length) : ""}`}>
         {groups.map((group, i) => (
           <Reveal as="li" key={group.id || i} index={i} className="flex items-start gap-3">
             {group.icon && (

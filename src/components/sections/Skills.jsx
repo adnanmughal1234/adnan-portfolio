@@ -5,7 +5,7 @@ import SectionHeading from "../ui/SectionHeading";
 import SkillCard from "../cards/SkillCard";
 import Reveal from "../ui/Reveal";
 import Icon from "../ui/Icon";
-import { useSkillGroups } from "../../templates/shared/qa";
+import { groupColumns, skillGridStyle, useSkillGroups } from "../../templates/shared/qa";
 
 const Skills = () => {
   const { skills, skillsSection } = usePortfolio().data;
@@ -13,7 +13,7 @@ const Skills = () => {
   return (
     <Section id="skills" containerClassName="py-14 sm:py-20">
       <SectionHeading title={skillsSection.title} subtitle={skillsSection.subtitle} />
-      <ul className="grid grid-cols-3 gap-2 pt-6 sm:grid-cols-4 sm:gap-4 sm:pt-8 lg:grid-cols-6">
+      <ul className="skill-grid pt-6 sm:pt-8" style={skillGridStyle(skills.length)}>
         {skills.map((skill, i) => (
           <SkillCard key={skill.id || skill.label} skill={skill} index={i} />
         ))}
@@ -21,7 +21,7 @@ const Skills = () => {
       {groups.length > 0 && (
         <>
           <h3 className="mt-8 text-lg font-semibold text-white">{groupsTitle}</h3>
-          <ul className="card tool-panel mt-3 grid gap-x-6 gap-y-4 p-5 sm:grid-cols-3">
+          <ul className={`card tool-panel mt-3 grid gap-x-6 gap-y-4 p-5 ${groupColumns(groups.length)}`}>
             {groups.map((group, i) => (
               <Reveal as="li" key={group.id || i} index={i} className="flex items-start gap-3">
                 {group.icon && (

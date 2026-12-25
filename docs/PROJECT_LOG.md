@@ -78,6 +78,13 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
+### 2026-12-25: Skill cards barabar qataron mein
+- **Request:** 10 skills hon to 5 aur 5, 12 hon to 6 aur 6, yani cards hamesha barabar qataron mein aayein.
+- **Kiya:** Qatarein ab skills ki ginti ke hisab se khud banti hain. Computer par ek qatar mein zyada se zyada 6, tablet par 5 aur mobile par 3 cards aate hain. Ginti barabar taqseem na ho (jaise 11) to aakhri qatar beech mein aati hai. Toolkit ke groups bhi isi tarah set hote hain (jaise 4 groups hon to 2 aur 2).
+- **Files:** `src/templates/shared/qa.jsx` (`skillGridStyle`, `groupColumns`), `src/index.css` (`.skill-grid`), `src/components/sections/Skills.jsx`, `src/templates/layouts/Stacked.jsx`.
+- **Branch:** `feature/even-skill-rows`.
+- **Istemal:** Khud chalta hai. Admin mein skill add ya delete karein, qatarein khud set ho jati hain.
+
 ### 2026-12-25: Chota toolkit wapas aur admin ka purana data publish hona band
 - **Request:** Chota "My testing toolkit" live site par nazar nahi aa raha tha.
 - **Wajah:** Code push ho chuka tha, lekin 24 December ko admin panel se jo publish hua (868e5ff) us mein panel ke paas merge se pehle ka data tha. Panel poora data ek sath bhejta hai, is liye toolkit ke purane 7 groups wapas aa gaye.

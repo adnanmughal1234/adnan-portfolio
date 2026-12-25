@@ -223,6 +223,32 @@
     transform: none;
   }
 
+  /* Skill cards in even rows; a shorter last row is centred. Columns: skillGridStyle (qa.jsx). */
+  .skill-grid {
+    --n: var(--cols);
+    --gap: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .skill-grid > * {
+    /* 0.1px less, so rounding never pushes the last card to the next row */
+    width: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n) - 0.1px);
+    max-width: 16rem;
+  }
+  @media (min-width: 640px) {
+    .skill-grid {
+      --n: var(--cols-sm);
+      --gap: 1rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .skill-grid {
+      --n: var(--cols-lg);
+    }
+  }
+
   /* "My testing toolkit" cards (components/sections/Skills.jsx) */
   .tool-panel {
     background: linear-gradient(160deg, rgb(var(--brand-500) / 0.12), rgba(255, 255, 255, 0.03) 55%);

@@ -3,7 +3,7 @@ import { usePortfolio } from "../../data/PortfolioContext";
 import Reveal from "../../components/ui/Reveal";
 import Icon from "../../components/ui/Icon";
 import ProjectShot from "../../components/ui/ProjectShot";
-import { AutomationCards, ProcessSteps, SkillGroups, useAutomation } from "../shared/qa";
+import { AutomationCards, ProcessSteps, SkillGroups, skillGridStyle, useAutomation } from "../shared/qa";
 import TopNav from "../shared/TopNav";
 import {
   Avatar,
@@ -235,7 +235,7 @@ const Skills = ({ variant }) => {
             ))}
           </Reveal>
         ) : (
-          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
+          <ul className="skill-grid" style={skillGridStyle(skills.length)}>
             {skills.map((s, i) => (
               <Reveal
                 as="li"
