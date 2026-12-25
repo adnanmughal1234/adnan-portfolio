@@ -78,6 +78,14 @@ Code Editor, Code Editor Night, Editorial, Noir Luxe, Neo Brutal, Brutal Pop, Cl
 
 ## 4. Kaam ki tareekh-war list (sab se naya upar)
 
+### 2026-12-25: Chota toolkit wapas aur admin ka purana data publish hona band
+- **Request:** Chota "My testing toolkit" live site par nazar nahi aa raha tha.
+- **Wajah:** Code push ho chuka tha, lekin 24 December ko admin panel se jo publish hua (868e5ff) us mein panel ke paas merge se pehle ka data tha. Panel poora data ek sath bhejta hai, is liye toolkit ke purane 7 groups wapas aa gaye.
+- **Kiya:** Toolkit ke 3 chote groups wapas laye. About ki nayi line aur baqi sab data waise hi hai. Admin ab publish se pehle check karta hai ke site par is se naya data to nahi. Agar ho to kuch overwrite nahi hota: panel naya data le kar aap ki changes us ke upar laga deta hai aur dobara Publish karne ko kehta hai. Agar ek hi hissa dono jagah badla ho to panel poochta hai ke kaunsa version rakhna hai. "Restore" wala draft bhi ab isi tarah naye data par lagta hai.
+- **Files:** `src/data/portfolio.json`, `api/_lib/core.js` (`assertFresh`, `baseSha`), `src/admin/AdminApp.jsx` (`catchUp`), `src/admin/utils.js` (`mergeEdits`), `src/admin/api.js`.
+- **Branch:** `fix/admin-stale-publish`.
+- **Istemal:** Khud chalta hai. "This admin page is out of date" likha aaye to page refresh karke dobara Publish karein.
+
 ### 2026-12-24: Admin ki premium loading screen
 - **Request:** Login ke baad jo sada "Loading" text aata tha us ki jagah proper loading. Pehla version (logo aur ghoomta ring) pasand nahi aaya, is liye premium loading banayi.
 - **Kiya:** Ab login ke foran baad admin ka apna dhancha (top bar, sidebar, cards aur preview) halke blocks mein nazar aata hai, jin par naram si roshni guzarti hai. Data aate hi ye dhancha asli panel mein fade ho jata hai. Light, Blue aur Black teeno themes ke rang leta hai, aur mobile par preview wala hissa nahi dikhata. Admin khulte waqt session check par sirf upar aik patli chalti line aati hai. Jis computer par "reduce motion" on ho wahan harkat band rehti hai.

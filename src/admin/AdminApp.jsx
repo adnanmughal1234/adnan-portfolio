@@ -37,7 +37,7 @@ import { setFavicon } from "../favicon";
 import { AdminContext, EyeButton } from "./fields";
 import { Logo, OpeningScreen, PanelSkeleton } from "./Loading";
 import { isAdminTheme, nextAdminTheme } from "./themes";
-import { deepEqual, setIn } from "./utils";
+import { deepEqual, mergeEdits, setIn } from "./utils";
 import {
   AboutPanel,
   AutomationPanel,
@@ -347,13 +347,14 @@ const Toasts = ({ toasts }) => (
 
 const ConfirmDialog = ({ state, onClose }) => {
   if (!state) return null;
+  // With two real choices (`cancelLabel`), a click outside must not pick one of them.
   return (
-    <div className="adm-modal-backdrop" onClick={() => onClose(false)}>
+    <div className="adm-modal-backdrop" onClick={() => !state.cancelLabel && onClose(false)}>
       <div className="adm-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <p className="text-base font-semibold">{state.message}</p>
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" className="adm-btn adm-btn-ghost" onClick={() => onClose(false)} autoFocus>
-            Cancel
+            {state.cancelLabel || "Cancel"}
           </button>
           <button type="button" className="adm-btn adm-btn-danger" onClick={() => onClose(true)}>
             {state.confirmLabel || "Delete"}
@@ -489,9 +490,16 @@ const Preview = ({ draft, assets, device, onDevice }) => {
 
 /* ---------------- Main shell ---------------- */
 
+/** "skillsSection" -> "Skills section" */
+const sectionName = (key) => {
+  const words = key.replace(/([A-Z])/g, " $1").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
   const [saved, setSaved] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [version, setVersion] = useState(null); // version of the website data that `saved` holds
   const [mode, setMode] = useState(initialMode);
   const [loadError, setLoadError] = useState(null);
   const [restore, setRestore] = useState(null);
@@ -514,7 +522,8 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
   }, []);
 
   const confirm = useCallback(
-    (message, confirmLabel) => new Promise((resolve) => setConfirmState({ message, confirmLabel, resolve })),
+    (message, confirmLabel, cancelLabel) =>
+      new Promise((resolve) => setConfirmState({ message, confirmLabel, cancelLabel, resolve })),
     [],
   );
 
@@ -527,6 +536,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
         if (cancelled) return;
         setSaved(res.data);
         setDraft(res.data);
+        setVersion(res.sha);
         if (res.mode) setMode(res.mode);
         const local = localStorage.getItem(DRAFT_KEY);
         if (local) {
@@ -555,7 +565,7 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
   // Keep an autosave of the draft so nothing is lost on refresh.
   useEffect(() => {
     if (!draft || !saved) return;
-    if (dirty) localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: draft, at: Date.now() }));
+    if (dirty) localStorage.setItem(DRAFT_KEY, JSON.stringify({ data: draft, base: saved, at: Date.now() }));
     else localStorage.removeItem(DRAFT_KEY);
   }, [draft, saved, dirty]);
 
@@ -605,6 +615,22 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
     if (await confirm(message, "Log out")) onLogout();
   };
 
+  /** The newest website data with the edits that started from `base` on top of it. */
+  const catchUp = async (base, edited, latest) => {
+    const parts = new Set();
+    const merged = mergeEdits(base, edited, latest, ([key], mine) => {
+      parts.add(sectionName(key));
+      return mine;
+    });
+    if (!parts.size) return merged;
+    const keepMine = await confirm(
+      `These parts were also changed on the website: ${[...parts].join(", ")}. Which version do you want to keep?`,
+      "My version",
+      "Website version",
+    );
+    return keepMine ? merged : mergeEdits(base, edited, latest, (path, mine, website) => website);
+  };
+
   const discard = async () => {
     if (await confirm("Discard all unsaved changes?", "Discard")) {
       setDraft(saved);
@@ -624,10 +650,12 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
         .map(([path, base64]) => ({ path: `public${path}`, base64 }));
       const res = await api.save({
         data: draft,
+        baseSha: version,
         files,
         message: message || "Update portfolio from admin panel",
       });
       setSaved(draft);
+      setVersion(res.dataSha);
       setPending({});
       localStorage.removeItem(DRAFT_KEY);
       if (res.mode === "local") {
@@ -641,6 +669,17 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
       if (err.status === 401) {
         notify("Session expired. Please log in again (your changes are kept).", "error");
         onLogout();
+      } else if (err.status === 409 && err.latest) {
+        // Someone published after this page was opened: nothing was sent, catch up first.
+        const merged = await catchUp(saved, draft, err.latest.data);
+        setSaved(err.latest.data);
+        setVersion(err.latest.sha);
+        setDraft(merged);
+        notify(
+          deepEqual(merged, err.latest.data)
+            ? "Kept the website version. There is nothing to publish."
+            : "The website had newer changes. Your edits are now on top of them. Publish again.",
+        );
       } else {
         notify(err.message, "error");
       }
@@ -840,14 +879,17 @@ const Editor = ({ mode: initialMode, onLogout, theme, onTheme }) => {
             <div className="adm-alert adm-alert-info flex flex-wrap items-center justify-between gap-3">
               <span>
                 Aap ke kuch unsaved changes mile ({new Date(restore.at).toLocaleString()}). Wapas laayein?
+                {!restore.base &&
+                  " Ye purana draft hai: is ke baad site par hui tabdeeliyan bhi wapas purani ho sakti hain."}
               </span>
               <span className="flex gap-2">
                 <button
                   type="button"
                   className="adm-btn adm-btn-primary"
-                  onClick={() => {
-                    setDraft(restore.data);
+                  onClick={async () => {
                     setRestore(null);
+                    // Drafts saved by older versions of the panel have no `base`.
+                    setDraft(restore.base ? await catchUp(restore.base, restore.data, saved) : restore.data);
                   }}
                 >
                   Restore

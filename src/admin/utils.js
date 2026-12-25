@@ -30,3 +30,35 @@ export const moveItem = (list, from, to) => {
   next.splice(to, 0, item);
   return next;
 };
+
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** Ids of a list, or null when it is not a list of items that all have their own id. */
+const listIds = (list) => {
+  if (!Array.isArray(list)) return null;
+  const ids = list.map((item) => item?.id);
+  return ids.every(Boolean) && new Set(ids).size === ids.length ? ids : null;
+};
+
+/**
+ * Puts the edits made between `base` and `mine` on top of `latest`.
+ * Where both sides changed the same thing, `onConflict(path, mine, latest)` returns the value to use.
+ */
+export function mergeEdits(base, mine, latest, onConflict, path = []) {
+  if (deepEqual(mine, base) || deepEqual(mine, latest)) return latest;
+  if (deepEqual(latest, base)) return mine;
+  if (isObject(base) && isObject(mine) && isObject(latest)) {
+    const merged = {};
+    for (const key of new Set([...Object.keys(latest), ...Object.keys(mine)])) {
+      const value = mergeEdits(base[key], mine[key], latest[key], onConflict, [...path, key]);
+      if (value !== undefined) merged[key] = value;
+    }
+    return merged;
+  }
+  // The same items in the same order on every side: merge item by item.
+  const ids = listIds(base);
+  if (ids && deepEqual(ids, listIds(mine)) && deepEqual(ids, listIds(latest))) {
+    return ids.map((id, i) => mergeEdits(base[i], mine[i], latest[i], onConflict, [...path, id]));
+  }
+  return onConflict(path, mine, latest);
+}

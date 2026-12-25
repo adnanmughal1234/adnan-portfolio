@@ -41,6 +41,7 @@ async function request(path, { method = "GET", body } = {}) {
     throw Object.assign(new Error(json.error || `Request failed (${res.status})`), {
       status: res.status,
       missing: json.missing,
+      latest: json.latest, // newer website data, when a publish was refused
     });
   }
   return json;

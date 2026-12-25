@@ -331,15 +331,42 @@ async function gh(pathname, options = {}) {
   return json;
 }
 
-async function readDataFromGitHub() {
-  const file = await gh(`/contents/${DATA_PATH}?ref=${encodeURIComponent(branch())}`);
-  return JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+/** The website data and its version (`sha`), which changes whenever the file changes. */
+async function readDataFromGitHub(ref = branch()) {
+  const file = await gh(`/contents/${DATA_PATH}?ref=${encodeURIComponent(ref)}`);
+  return { data: JSON.parse(Buffer.from(file.content, "base64").toString("utf8")), sha: file.sha };
+}
+
+function readDataFromDisk(root) {
+  const content = fs.readFileSync(path.join(root, DATA_PATH));
+  return { data: JSON.parse(content.toString("utf8")), sha: blobSha(content) };
+}
+
+/** Same id that git gives to a file with this content. */
+const blobSha = (content) =>
+  crypto.createHash("sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
+
+/**
+ * Stops a publish that was not made from the current data, so an old tab or draft can't undo newer
+ * changes. The panel gets the current data back and puts the person's edits on top of it.
+ */
+function assertFresh(baseSha, latest) {
+  if (baseSha === latest.sha) return;
+  throw Object.assign(
+    new Error(
+      baseSha
+        ? "The website has newer changes than this page."
+        : "This admin page is out of date. Refresh it, then publish again.",
+    ),
+    { status: 409, latest },
+  );
 }
 
 /** One commit with every changed file, then the branch moves to it (Vercel deploys it). */
-async function commitToGitHub(files, message) {
+async function commitToGitHub(files, message, check) {
   const ref = await gh(`/git/ref/heads/${encodeURIComponent(branch())}`);
   const parentSha = ref.object.sha;
+  if (check) await check(parentSha);
   const parent = await gh(`/git/commits/${parentSha}`);
   const tree = [];
   for (const file of files) {
@@ -469,13 +496,12 @@ function createHandlers({ localRoot } = {}) {
     if (!authed(req)) return send(res, 401, { error: "Please log in again." });
     try {
       if (localMode()) {
-        const json = JSON.parse(fs.readFileSync(path.join(localRoot, DATA_PATH), "utf8"));
-        return send(res, 200, { data: json, mode: "local" });
+        return send(res, 200, { ...readDataFromDisk(localRoot), mode: "local" });
       }
       const missing = configError();
       if (missing) return send(res, 500, { error: `Missing on server: ${missing.join(", ")}`, missing });
       return send(res, 200, {
-        data: await readDataFromGitHub(),
+        ...(await readDataFromGitHub()),
         mode: "github",
         repo: repo(),
         branch: branch(),
@@ -491,24 +517,34 @@ function createHandlers({ localRoot } = {}) {
     try {
       const body = await readBody(req);
       const { files } = validateSave(body);
+      const dataSha = blobSha(Buffer.from(files[files.length - 1].base64, "base64"));
       const message = String(body.message || "Update portfolio from admin panel")
         .replace(/[\r\n]+/g, " ")
         .slice(0, 200);
 
       if (localMode()) {
+        assertFresh(body.baseSha, readDataFromDisk(localRoot));
         for (const file of files) {
           const target = path.join(localRoot, file.path);
           fs.mkdirSync(path.dirname(target), { recursive: true });
           fs.writeFileSync(target, Buffer.from(file.base64, "base64"));
         }
-        return send(res, 200, { mode: "local", files: files.map((f) => f.path) });
+        return send(res, 200, { mode: "local", dataSha, files: files.map((f) => f.path) });
       }
       const missing = configError();
       if (missing) return send(res, 500, { error: `Missing on server: ${missing.join(", ")}`, missing });
-      const commit = await commitToGitHub(files, `${message}\n\nPublished from the admin panel.`);
-      return send(res, 200, { mode: "github", ...commit });
+      const commit = await commitToGitHub(
+        files,
+        `${message}\n\nPublished from the admin panel.`,
+        // Checked against the exact commit this one is built on.
+        async (parentSha) => assertFresh(body.baseSha, await readDataFromGitHub(parentSha)),
+      );
+      return send(res, 200, { mode: "github", dataSha, ...commit });
     } catch (err) {
-      return send(res, err.status && err.status < 500 ? err.status : 500, { error: err.message });
+      return send(res, err.status && err.status < 500 ? err.status : 500, {
+        error: err.message,
+        latest: err.latest,
+      });
     }
   };
 
