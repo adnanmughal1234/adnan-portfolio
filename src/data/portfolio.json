@@ -121,16 +121,6 @@
       "icon": "/images/skills/api.webp"
     },
     {
-      "id": "github",
-      "label": "GitHub",
-      "icon": "/images/skills/github.webp"
-    },
-    {
-      "id": "sql",
-      "label": "SQL",
-      "icon": "/images/skills/sql.webp"
-    },
-    {
       "id": "html",
       "label": "HTML",
       "icon": "/images/skills/html.webp"
